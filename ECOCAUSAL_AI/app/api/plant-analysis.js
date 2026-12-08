@@ -6,7 +6,7 @@ const buckets = globalThis.__ecocausalRateBuckets || (globalThis.__ecocausalRate
 
 function cors(res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Cache-Control", "no-store");
 }
@@ -35,8 +35,22 @@ function clean(value, max = 500) {
 export default async function handler(req, res) {
   cors(res);
   if (req.method === "OPTIONS") return res.status(204).end();
+
+  // Public health check: reports configuration state, never exposes the API key.
+  if (req.method === "GET") {
+    return reply(res, 200, {
+      service: "ECOCAUSAL AI plant analysis",
+      status: process.env.GEMINI_API_KEY ? "configured" : "configuration_required",
+      provider: "Google Gemini",
+      model: MODEL,
+      methods: ["POST"],
+      image_types: ["image/jpeg", "image/png", "image/webp"],
+      max_image_base64_chars: MAX_IMAGE_BASE64
+    });
+  }
+
   if (req.method !== "POST") return reply(res, 405, { error: "Method not allowed." });
-  if (!process.env.GEMINI_API_KEY) return reply(res, 503, { error: "AI service is not configured yet. Add GEMINI_API_KEY to the server environment." });
+  if (!process.env.GEMINI_API_KEY) return reply(res, 503, { error: "AI service is not configured. The server administrator must set GEMINI_API_KEY for Production." });
   if (!rateLimit(req)) return reply(res, 429, { error: "Temporary request limit reached. Wait one minute and try again." });
 
   try {
@@ -89,32 +103,49 @@ Return ONLY valid JSON with this exact shape:
 }
 Include 2-4 hypotheses where evidence permits and 2-5 checks. Never force a list when evidence is inadequate.`;
 
-    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": process.env.GEMINI_API_KEY
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ inline_data: { mime_type: mime, data: image } }, { text: scientificPrompt }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 1800 }
-      }),
-      signal: AbortSignal.timeout(28_000)
+    const requestBody = JSON.stringify({
+      contents: [{ parts: [{ inline_data: { mime_type: mime, data: image } }, { text: scientificPrompt }] }],
+      generationConfig: { responseMimeType: "application/json", temperature: 0.2, maxOutputTokens: 1800 }
     });
 
-    const upstreamData = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      const message = upstreamData?.error?.message || "The model provider rejected the request.";
-      return reply(res, upstream.status === 429 ? 429 : 502, { error: message });
+    let upstream;
+    let upstreamData = {};
+    // Retry once on transient provider capacity errors; never retry quota/authentication failures.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY
+        },
+        body: requestBody,
+        signal: AbortSignal.timeout(22_000)
+      });
+      upstreamData = await upstream.json().catch(() => ({}));
+      if (upstream.ok || upstream.status !== 503 || attempt === 1) break;
+      await new Promise(resolve => setTimeout(resolve, 700));
     }
-    const text = upstreamData?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-    if (!text) return reply(res, 502, { error: "The AI provider returned no analysis. Please retry." });
+
+    if (!upstream.ok) {
+      const status = upstream.status === 429 ? 429 : upstream.status === 503 ? 503 : 502;
+      const message = upstream.status === 429
+        ? "Gemini rate limit or free-tier quota reached. Wait and retry; no paid upgrade has been enabled."
+        : upstream.status === 503
+          ? "Gemini is temporarily overloaded. Please retry in a minute."
+          : (upstreamData?.error?.message || "The model provider rejected the request.");
+      return reply(res, status, { error: message, provider_status: upstream.status });
+    }
+
+    const output = upstreamData?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+    if (!output) return reply(res, 502, { error: "The AI provider returned no analysis. Please retry." });
     let analysis;
-    try { analysis = JSON.parse(text); }
+    try { analysis = JSON.parse(output); }
     catch { return reply(res, 502, { error: "The AI provider returned an invalid structured response. Please retry." }); }
     return reply(res, 200, { provider: "Google Gemini", model: MODEL, generated_at: new Date().toISOString(), analysis });
   } catch (error) {
-    const message = error?.name === "TimeoutError" ? "The AI request timed out. Please retry with a smaller image." : "The analysis service could not complete the request.";
+    const message = error?.name === "TimeoutError"
+      ? "The AI request timed out. Please retry with a smaller image."
+      : "The analysis service could not complete the request.";
     return reply(res, 500, { error: message });
   }
 }
