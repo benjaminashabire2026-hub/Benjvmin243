@@ -2,7 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
-
+val releaseKeystorePath = System.getenv("ECOCAUSAL_KEYSTORE_PATH")
 android {
     namespace = "tech.benjvmin243.ecocausal"
     compileSdk = 35
@@ -10,8 +10,24 @@ android {
         applicationId = "tech.benjvmin243.ecocausal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = providers.gradleProperty("versionCode").orElse("1").get().toInt()
+        versionName = providers.gradleProperty("versionName").orElse("0.1.0-beta").get()
+    }
+    signingConfigs {
+        create("beta") {
+            if (!releaseKeystorePath.isNullOrBlank()) {
+                storeFile = file(releaseKeystorePath)
+                storePassword = System.getenv("ECOCAUSAL_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ECOCAUSAL_KEY_ALIAS")
+                keyPassword = System.getenv("ECOCAUSAL_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            if (!releaseKeystorePath.isNullOrBlank()) signingConfig = signingConfigs.getByName("beta")
+        }
     }
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.15" }
@@ -21,7 +37,6 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
 }
-
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.09.00"))
     implementation("androidx.activity:activity-compose:1.9.2")
