@@ -6,6 +6,8 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/ecocausal-android.yml"
+permissions:
+  contents: read
 
 jobs:
   build:
