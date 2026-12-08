@@ -1,4 +1,5 @@
 import "./style.css";
+import { intelligencePage, initIntelligence } from "./intelligence.js";
 
 const KEY = "ecocausal-ai-v01";
 const initial = { observations: [], variables: [], edges: [], study: { title: "", species: "", site: "", protocol: "" } };
@@ -37,6 +38,7 @@ function icon(name) {
 const nav = [
   ["overview", "Overview", "grid"],
   ["observations", "Observations", "flask"],
+  ["intelligence", "Plant intelligence", "leaf"],
   ["causal", "Causal map", "network"],
   ["study", "Study setup", "book"]
 ];
@@ -128,8 +130,9 @@ function studyPage() {
   <div class="notice"><span class="notice-mark">i</span><div><b>Data ownership and privacy</b><p>Research records remain in this browser's local storage until you export or clear them. This version does not sync data to a server or create cloud backups. Export regularly and protect your device.</p></div></div>`;
 }
 function render() {
-  const pages = { overview, observations: observationsPage, causal: causalPage, study: studyPage };
+  const pages = { overview, observations: observationsPage, intelligence: intelligencePage, causal: causalPage, study: studyPage };
   document.querySelector("#app").innerHTML = header() + `<div class="shell">` + sidebar() + `<main class="main">${(pages[active] || overview)()}</main></div><footer class="mobile-nav">${nav.map(([id,label,ico])=>`<button class="${active===id?"active":""}" data-page="${id}">${icon(ico)}<small>${label}</small></button>`).join("")}</footer><div id="toast" class="toast" role="status"></div>`;
+  if (active === "intelligence") initIntelligence();
 }
 function toast(message) {
   const el = document.querySelector("#toast");
