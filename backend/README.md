@@ -25,7 +25,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\backend\scripts\setup_windows.ps1
 .\backend\scripts\run_windows.ps1
 ```
-The launcher prints the generated API token once. Store it privately; do not share screenshots containing it.
+The launcher displays the private API token each time it starts. Enter it only in your app and never share screenshots containing it.
 
 For a physical Android phone, enter the laptop's private Wi-Fi IPv4 address (from `ipconfig`) and token in the app. Both devices must use the same trusted Wi-Fi. The emulator default is `http://10.0.2.2:8000`.
 
