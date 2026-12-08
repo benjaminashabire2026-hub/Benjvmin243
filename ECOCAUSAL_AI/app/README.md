@@ -7,7 +7,8 @@ Branded research workspace for BENJVMIN243. Current app milestone: v0.2 hybrid p
 - Local image storage in IndexedDB, separate from research metadata.
 - On-device colour-feature screening (green/yellow/brown pixel proxies and brightness).
 - Rule-based scientific reasoning with competing explanations and suggested follow-up measurements.
-- Optional opt-in cloud-analysis adapter for a user-configured HTTPS endpoint; no API key is embedded in the app.
+- Optional Gemini vision analysis through a secure Vercel serverless endpoint; API key remains server-side.
+- AI results distinguish visible evidence, competing hypotheses, confidence limits and follow-up checks.
 - Study metadata capture.
 - Plant/environment observation entry with unit and provenance fields.
 - CSV export of observations and JSON export of the full local research record.
@@ -16,7 +17,7 @@ Branded research workspace for BENJVMIN243. Current app milestone: v0.2 hybrid p
 - Responsive mobile navigation and installable PWA manifest.
 
 ## Data and scientific limitations
-This release stores data locally in the browser/WebView. It has no account system, automatic cloud sync, bundled trained neural model, validated image-based diagnosis or causal effect estimator. Local image screening uses transparent colour heuristics only. Cloud analysis requires a compatible HTTPS endpoint configured by the user and explicit per-image upload. See `../docs/HYBRID_INTELLIGENCE_ARCHITECTURE.md`. The causal map records hypotheses and does not prove them. Keep independent backups using Export.
+This release stores data locally in the browser/WebView. It has no account system, automatic cloud sync, bundled trained neural model, validated image-based diagnosis or causal effect estimator. Local image screening uses transparent colour heuristics only. Gemini cloud analysis requires the server-side `GEMINI_API_KEY` secret and explicit per-image upload. The server does not persist submitted images. The Gemini free tier may use submitted content to improve Google products; avoid confidential/unpublished research images on that tier. See `../docs/HYBRID_INTELLIGENCE_ARCHITECTURE.md`. The causal map records hypotheses and does not prove them. Keep independent backups using Export.
 
 ## Run locally
 ```bash
