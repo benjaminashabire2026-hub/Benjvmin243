@@ -117,6 +117,12 @@ private fun EcoCausalScreen() {
         execute(requestHeaders(Request.Builder().url("${apiBase.trim().trimEnd('/')}/v1/research?q=$encoded&limit=8")).get().build())
     }
 
+    fun synthesizeResearch() {
+        if (question.isBlank()) { answer = "Enter a research question."; return }
+        val json = JSONObject().put("query", question).put("limit", 6).put("domain", "environmental science")
+        execute(requestHeaders(Request.Builder().url("${apiBase.trim().trimEnd('/')}/v1/research/synthesize")
+            .post(json.toString().toRequestBody("application/json".toMediaType()))).build())
+    }
     fun causalAssessment() {
         if (question.isBlank() || exposure.isBlank() || outcome.isBlank()) {
             answer = "Enter the research question, exposure and outcome."
@@ -145,7 +151,8 @@ private fun EcoCausalScreen() {
                 OutlinedButton(onClick = { camera.launch(null) }, enabled = !busy) { Text("Camera") }
             }
             Button(onClick = { analysePhoto() }, enabled = !busy && photo != null, modifier = Modifier.fillMaxWidth()) { Text("Analyse captured image") }
-            Button(onClick = { searchResearch() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Search scientific literature") }
+            Button(onClick = { searchResearch() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Browse scientific literature") }
+            OutlinedButton(onClick = { synthesizeResearch() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Synthesize retrieved evidence") }
             HorizontalDivider()
             Text("Causal analysis", style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(exposure, { exposure = it }, label = { Text("Exposure / possible cause") }, modifier = Modifier.fillMaxWidth())
