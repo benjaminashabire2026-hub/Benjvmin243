@@ -63,7 +63,7 @@ async def _call_openai_compatible(
         "model": model,
         "messages": [
             {"role": "system", "content": SYSTEM_INSTRUCTIONS},
-            {"role": "user", "content": f"Domain: {domain}\\n\\nQuestion: {message}"},
+            {"role": "user", "content": f"Domain: {domain}\n\nQuestion: {message}"},
         ],
         "temperature": 0.2,
     }
