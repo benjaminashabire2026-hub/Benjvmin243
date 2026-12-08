@@ -37,3 +37,7 @@ cd android
 The APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 GitHub Actions builds a debug APK on each push to the ECOCAUSAL feature branch and uploads it as a downloadable workflow artifact. A debug APK is suitable for testing and direct sideloading, not Play Store publication. A separately signed release build requires a protected signing key and versioning process.
+
+
+## Latest Android build
+The GitHub Actions Android build completed successfully on 8 December 2026. The uploaded artifact is named `ECOCAUSAL-AI-Android-debug-APK` (approximately 4.4 MB) and is retained for 30 days. Open the workflow run and download the artifact ZIP; extract it to obtain `app-debug.apk`.
