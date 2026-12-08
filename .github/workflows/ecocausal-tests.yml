@@ -28,7 +28,8 @@ jobs:
               'ECOCAUSAL_AI/src/ecocausal/causal_graph.py',
               'ECOCAUSAL_AI/src/ecocausal/data_model.py',
               'ECOCAUSAL_AI/tests/test_causal_graph.py',
-              'ECOCAUSAL_AI/tests/test_data_model.py'
+              'ECOCAUSAL_AI/tests/test_data_model.py',
+              'ECOCAUSAL_AI/examples/validate_field_observations.py'
             ];
             for (const file of files) {
               const response = await github.rest.repos.getContent({
@@ -48,3 +49,5 @@ jobs:
         run: python -m pip install -e "./ECOCAUSAL_AI[dev]"
       - name: Run tests
         run: pytest ECOCAUSAL_AI/tests
+      - name: Run synthetic observation example
+        run: PYTHONPATH=ECOCAUSAL_AI/src python ECOCAUSAL_AI/examples/validate_field_observations.py
