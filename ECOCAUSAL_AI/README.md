@@ -61,4 +61,4 @@ A branded, offline-capable research workspace is being built in `app/` using Vit
 - App source and Android build instructions: [app/README.md](app/README.md)
 - Android application ID: `org.benjvmin243.ecocausal`
 - Android build workflow: `.github/workflows/ecocausal-android-apk.yml`
-- A debug APK is produced by GitHub Actions when the Android workflow succeeds. Debug builds are for testing/sideloading, not Play Store publication.
+- A branded debug APK has been built successfully by GitHub Actions (run 6) and uploaded as the `ECOCAUSAL-AI-Android-debug-APK` artifact. Debug builds are for testing/sideloading, not Play Store publication.
