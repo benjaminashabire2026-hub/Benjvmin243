@@ -1,5 +1,4 @@
-name: ECOCAUSAL Android APK
-
+name: ECOCAUSAL Android Beta
 on:
   workflow_dispatch:
   push:
@@ -7,8 +6,7 @@ on:
       - "android/**"
       - ".github/workflows/ecocausal-android.yml"
 permissions:
-  contents: read
-
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,9 +28,45 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
-      - name: Build debug APK
-        run: gradle -p android :app:assembleDebug
-      - name: Upload APK
+      - name: Configure persistent beta signing key
+        if: ${{ secrets.ECOCAUSAL_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_B64: ${{ secrets.ECOCAUSAL_KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/ecocausal-beta.jks"
+          echo "ECOCAUSAL_KEYSTORE_PATH=$RUNNER_TEMP/ecocausal-beta.jks" >> "$GITHUB_ENV"
+          echo "SIGNED_BETA=true" >> "$GITHUB_ENV"
+      - name: Build signed beta APK
+        if: ${{ env.SIGNED_BETA == 'true' }}
+        env:
+          ECOCAUSAL_KEYSTORE_PASSWORD: ${{ secrets.ECOCAUSAL_KEYSTORE_PASSWORD }}
+          ECOCAUSAL_KEY_ALIAS: ${{ secrets.ECOCAUSAL_KEY_ALIAS }}
+          ECOCAUSAL_KEY_PASSWORD: ${{ secrets.ECOCAUSAL_KEY_PASSWORD }}
+        run: |
+          gradle -p android -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="0.1.0-beta.$GITHUB_RUN_NUMBER" :app:assembleRelease
+          mkdir -p "$RUNNER_TEMP/beta-release"
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/beta-release/ecocausal-ai-$GITHUB_RUN_NUMBER.apk"
+      - name: Build debug APK until beta signing is configured
+        if: ${{ env.SIGNED_BETA != 'true' }}
+        run: gradle -p android -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="0.1.0-beta.$GITHUB_RUN_NUMBER" :app:assembleDebug
+      - name: Upload signed beta APK
+        if: ${{ env.SIGNED_BETA == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecocausal-ai-beta-${{ github.run_number }}
+          path: ${{ runner.temp }}/beta-release/*.apk
+          if-no-files-found: error
+      - name: Publish GitHub prerelease for beta testers
+        if: ${{ env.SIGNED_BETA == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v0.1.0-beta.$GITHUB_RUN_NUMBER"
+          gh release create "$TAG" "$RUNNER_TEMP/beta-release/ecocausal-ai-$GITHUB_RUN_NUMBER.apk" \
+            --repo "$GITHUB_REPOSITORY" --prerelease --title "ECOCAUSAL AI $TAG" \
+            --notes "ECOCAUSAL AI public beta build $GITHUB_RUN_NUMBER. Install/update through the app's Beta updates panel."
+      - name: Upload debug APK until beta signing is configured
+        if: ${{ env.SIGNED_BETA != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: ecocausal-ai-debug-apk
