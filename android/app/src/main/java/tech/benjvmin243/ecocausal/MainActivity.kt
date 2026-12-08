@@ -7,6 +7,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -184,10 +188,43 @@ private fun EcoCausalScreen() {
             .post(json.toString().toRequestBody("application/json".toMediaType()))).build())
     }
 
-    MaterialTheme {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("ECOCAUSAL AI", style = MaterialTheme.typography.headlineMedium)
-            Text("BENJVMIN243 TECH • Scientific intelligence")
+    val forest = Color(0xFF123B32)
+    val leaf = Color(0xFF2C8065)
+    val canvas = Color(0xFFF3F7F4)
+    MaterialTheme(
+        colorScheme = lightColorScheme(
+            primary = forest,
+            onPrimary = Color.White,
+            secondary = leaf,
+            onSecondary = Color.White,
+            tertiary = Color(0xFFE5A83B),
+            background = canvas,
+            surface = Color.White,
+            onSurface = Color(0xFF172923)
+        )
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = canvas) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = forest)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        Modifier.fillMaxWidth().height(5.dp).background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFFE85D75), Color(0xFFF2B84B), Color(0xFF66B879), Color(0xFF4F9ED8), Color(0xFF9671C8))
+                            ),
+                            RoundedCornerShape(50)
+                        )
+                    )
+                    Text("ECOCAUSAL AI", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                    Text("SCIENTIFIC INTELLIGENCE", style = MaterialTheme.typography.labelLarge, color = Color(0xFFBDE8D2))
+                    Text("Plants • Biochemistry • Environment", style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                    Text("A BENJVMIN243 TECH innovation", style = MaterialTheme.typography.labelMedium, color = Color(0xFFE3F2E9))
+                }
+            }
             BetaUpdatePanel()
             Text("ACCOUNT ACCESS", style = MaterialTheme.typography.titleLarge)
             Text(authStatus, style = MaterialTheme.typography.bodySmall)
@@ -244,6 +281,7 @@ private fun EcoCausalScreen() {
             Text("ECOCAUSAL response", style = MaterialTheme.typography.titleMedium)
             Text(answer)
             Text("Vision requires a locally installed vision model. Literature search sends the query to Europe PMC. Do not use an untrusted network for private research data.", style = MaterialTheme.typography.bodySmall)
+        }
         }
     }
 }
