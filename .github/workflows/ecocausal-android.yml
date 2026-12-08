@@ -12,9 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ECOCAUSAL_KEYSTORE_BASE64: ${{ secrets.ECOCAUSAL_KEYSTORE_BASE64 }}
-      ECOCAUSAL_KEYSTORE_PASSWORD: ${{ env.ECOCAUSAL_KEYSTORE_PASSWORD }}
-      ECOCAUSAL_KEY_ALIAS: ${{ env.ECOCAUSAL_KEY_ALIAS }}
-      ECOCAUSAL_KEY_PASSWORD: ${{ env.ECOCAUSAL_KEY_PASSWORD }}
+      ECOCAUSAL_KEYSTORE_PASSWORD: ${{ secrets.ECOCAUSAL_KEYSTORE_PASSWORD }}
+      ECOCAUSAL_KEY_ALIAS: ${{ secrets.ECOCAUSAL_KEY_ALIAS }}
+      ECOCAUSAL_KEY_PASSWORD: ${{ secrets.ECOCAUSAL_KEY_PASSWORD }}
     steps:
       - name: Download repository source (SHA-256 Git compatible)
         env:
@@ -34,7 +34,7 @@ jobs:
         with:
           gradle-version: "8.7"
       - name: Configure persistent beta signing key
-        if: ${{ secrets.ECOCAUSAL_KEYSTORE_BASE64 != '' }}
+        if: ${{ env.ECOCAUSAL_KEYSTORE_BASE64 != '' && env.ECOCAUSAL_KEYSTORE_PASSWORD != '' && env.ECOCAUSAL_KEY_ALIAS != '' && env.ECOCAUSAL_KEY_PASSWORD != '' }}
         env:
           KEYSTORE_B64: ${{ env.ECOCAUSAL_KEYSTORE_BASE64 }}
         run: |
@@ -43,10 +43,6 @@ jobs:
           echo "SIGNED_BETA=true" >> "$GITHUB_ENV"
       - name: Build signed beta APK
         if: ${{ env.SIGNED_BETA == 'true' }}
-        env:
-          ECOCAUSAL_KEYSTORE_PASSWORD: ${{ secrets.ECOCAUSAL_KEYSTORE_PASSWORD }}
-          ECOCAUSAL_KEY_ALIAS: ${{ secrets.ECOCAUSAL_KEY_ALIAS }}
-          ECOCAUSAL_KEY_PASSWORD: ${{ secrets.ECOCAUSAL_KEY_PASSWORD }}
         run: |
           gradle -p android -PversionCode="$GITHUB_RUN_NUMBER" -PversionName="0.1.0-beta.$GITHUB_RUN_NUMBER" :app:assembleRelease
           mkdir -p "$RUNNER_TEMP/beta-release"
