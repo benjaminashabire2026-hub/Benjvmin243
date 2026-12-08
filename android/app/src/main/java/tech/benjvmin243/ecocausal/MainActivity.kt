@@ -188,6 +188,7 @@ private fun EcoCausalScreen() {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("ECOCAUSAL AI", style = MaterialTheme.typography.headlineMedium)
             Text("BENJVMIN243 TECH • Scientific intelligence")
+            BetaUpdatePanel()
             Text("ACCOUNT ACCESS", style = MaterialTheme.typography.titleLarge)
             Text(authStatus, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(authEmail, { authEmail = it }, label = { Text("Email address") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
