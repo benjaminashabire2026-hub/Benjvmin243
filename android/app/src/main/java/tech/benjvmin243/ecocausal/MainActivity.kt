@@ -64,7 +64,20 @@ private fun EcoCausalScreen() {
                     val json = JSONObject(raw)
                     val result = when {
                         json.has("answer") -> json.optString("answer")
-                        json.has("analysis") -> json.optString("analysis")
+                        json.has("analysis") -> {
+                            val sources = json.optJSONArray("sources")
+                            buildString {
+                                append(json.optString("analysis"))
+                                if (sources != null) {
+                                    append("\n\nSources to inspect:\n")
+                                    for (i in 0 until sources.length()) {
+                                        val item = sources.optJSONObject(i) ?: continue
+                                        append("[${i + 1}] ${item.optString("title")} (${item.optString("year")})\n")
+                                        append("${item.optString("source_url")}\n")
+                                    }
+                                }
+                            }
+                        }
                         json.has("results") -> {
                             val list = json.optJSONArray("results") ?: JSONArray()
                             buildString {
