@@ -130,7 +130,7 @@ function imageToJpeg(blob) {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         source.draw(ctx, canvas.width, canvas.height);
         source.close();
-        canvas.toBlob(result => result ? resolve(result) : reject(new Error("Image compression failed. Please choose another photo.")), "image/jpeg", 0.88);
+        canvas.toBlob(result => result ? resolve({ blob: result, width: canvas.width, height: canvas.height }) : reject(new Error("Image compression failed. Please choose another photo.")), "image/jpeg", 0.88);
       } catch (error) { source.close(); reject(error); }
     }).catch(reject);
   });
@@ -149,7 +149,8 @@ async function acceptImage(file) {
   const status = document.querySelector("#capture-status");
   status.textContent = "Preparing image securely on this device…";
   try {
-    const jpeg = await imageToJpeg(file);
+    const prepared = await imageToJpeg(file);
+    const jpeg = prepared.blob;
     const id = crypto.randomUUID();
     await putPhoto(id, jpeg);
     photoId = id;
@@ -161,7 +162,7 @@ async function acceptImage(file) {
     document.querySelector("#cloud-analyse").disabled = false;
     document.querySelector("#analysis-result").innerHTML = '<div class="empty-state"><span>✓</span><b>Image ready</b><p>Run local screening first, then request AI analysis for a deeper report.</p></div>';
     document.querySelector("#cloud-result").textContent = "Ready. The image has not been uploaded.";
-    status.textContent = "Image prepared · " + jpeg.width + " × " + jpeg.height + " pixels · stored locally.";
+    status.textContent = "Image prepared · " + prepared.width + " × " + prepared.height + " pixels · stored locally.";
   } catch (error) {
     status.textContent = "Image preparation failed: " + error.message;
     notify(error.message);
