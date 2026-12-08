@@ -4,3 +4,39 @@
 @media(max-width:950px){.sidebar{width:200px}.main{padding:30px 22px}.content-grid{grid-template-columns:1fr}.welcome-graphic{width:160px}.workflow-grid{gap:10px}.workflow-card{padding:15px}}
 @media(max-width:650px){.topbar{height:65px;padding:0 16px}.brand-mark{width:38px;height:38px}.brand strong{font-size:14px}.brand small{font-size:8px}.offline{font-size:0;gap:0}.offline b{width:8px;height:8px}.shell{min-height:calc(100vh - 125px)}.sidebar{display:none}.main{padding:25px 15px 95px}.page-head{align-items:flex-start;flex-direction:column;margin-bottom:20px}.page-head h1{font-size:27px}.page-head p{font-size:12px}.page-head .primary{width:100%}.welcome-panel{padding:24px 20px;min-height:190px}.welcome-copy h2{font-size:21px;max-width:250px}.welcome-copy p{max-width:230px;line-height:1.5}.welcome-graphic{position:absolute;right:-55px;opacity:.45}.stat-grid{gap:8px}.stat-card{padding:12px 10px;min-height:123px;grid-template-columns:1fr;gap:5px}.stat-icon{width:31px;height:31px;grid-row:auto}.stat-icon svg{width:16px}.stat-card small{font-size:9px}.stat-card strong{font-size:22px;margin:0}.stat-note{font-size:8px}.section-row{margin-top:25px}.section-row h2{font-size:16px}.section-row>.muted{font-size:9px}.workflow-grid{grid-template-columns:1fr;gap:9px}.workflow-card{min-height:110px;padding:13px 15px;display:grid;grid-template-columns:35px 1fr;grid-template-rows:auto auto auto;column-gap:11px;align-content:center}.step{grid-column:1;grid-row:1/4}.workflow-icon{grid-column:2;grid-row:1;width:29px;height:29px}.workflow-card b{grid-column:2;grid-row:2}.workflow-card small{grid-column:2;grid-row:3}.card-arrow{bottom:14px;right:15px}.notice{padding:13px;gap:9px}.notice p{font-size:9px}.content-grid{gap:12px}.panel{padding:16px}.panel-head h2{font-size:14px}.form-grid{gap:12px}.form-grid label{font-size:9px}.form-grid input,.form-grid textarea,.form-grid select{padding:11px 9px;font-size:11px}.form-footer{align-items:flex-start;flex-direction:column}.form-footer .primary{width:100%}.table-wrap{margin:0 -8px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;height:65px;background:#fff;border-top:1px solid #e3ebe5;justify-content:space-around;align-items:center;z-index:6;padding-bottom:env(safe-area-inset-bottom)}.mobile-nav button{height:56px;min-width:62px;border:0;background:none;color:#89978e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.mobile-nav button svg{width:19px;height:19px}.mobile-nav button small{font-size:9px}.mobile-nav button.active{color:#16804d}.study-panel{max-width:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* ECOCAUSAL AI v0.2 hybrid plant intelligence */
+.intelligence-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.camera-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.upload-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.image-preview{min-height:190px;max-height:360px;border:1px dashed #cbdacf;border-radius:12px;background:#f7faf7;display:grid;place-items:center;overflow:hidden;margin-bottom:15px}
+.image-preview img{display:block;width:100%;max-height:360px;object-fit:contain}
+.preview-empty{font-size:11px;color:#91a097;padding:30px;text-align:center}
+.intelligence-form{margin-bottom:14px}
+.wide{width:100%;margin-top:12px}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.metric-grid>div{background:#eff7f0;border:1px solid #e1eee3;border-radius:10px;padding:12px 8px;text-align:center}
+.metric-grid b{display:block;font:800 20px Manrope,sans-serif;color:#1a6b43}
+.metric-grid small{display:block;font-size:9px;color:#73877b;margin-top:4px}
+.analysis-result h3,.cloud-box h3{font:750 13px Manrope,sans-serif;color:#244b35;margin:16px 0 8px}
+.analysis-result ul{padding-left:18px;color:#62766a;font-size:10px;line-height:1.65}
+.scientific-note{background:#f0f7f1;border:1px solid #e0eee2;border-radius:10px;padding:12px;margin-top:15px}
+.scientific-note b{font-size:10px;color:#28583b}
+.scientific-note p{font-size:10px;line-height:1.6;color:#6d7e73;margin:5px 0 0}
+.cloud-box{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+.cloud-box h3{margin-top:7px}
+.cloud-box>p{font-size:10px;line-height:1.5;color:#7a8b80}
+.cloud-label{display:flex;flex-direction:column;gap:6px;font-size:10px;color:#5b6e64;font-weight:700;margin:12px 0}
+.cloud-label input{width:100%;border:1px solid #dfe8e2;border-radius:8px;background:#fbfdfb;padding:11px;font-size:10px}
+.cloud-result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto;font-size:10px;line-height:1.5;color:#496353;background:#f7faf7;border-radius:8px;padding:10px}
+.records-panel{margin-top:16px}
+.image-record-list{display:flex;flex-direction:column;gap:10px}
+.image-record{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #e7eee8;border-radius:11px}
+.record-thumb{width:58px;height:58px;flex:none;border-radius:9px;background:#edf6ef;display:grid;place-items:center;overflow:hidden}
+.record-thumb img{width:100%;height:100%;object-fit:cover}
+.record-info{min-width:0;flex:1}
+.record-info b{font-size:11px;color:#244634}
+.record-info small{display:block;font-size:9px;color:#89988f;margin-top:4px}
+.record-info p{font-size:9px;color:#718178;margin:5px 0 0;overflow-wrap:anywhere}
+@media(max-width:800px){.intelligence-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.intelligence-grid{gap:12px}.image-preview{min-height:150px}.metric-grid b{font-size:17px}.image-record{align-items:flex-start}.record-thumb{width:48px;height:48px}}
