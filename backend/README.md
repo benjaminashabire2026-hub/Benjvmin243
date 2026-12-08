@@ -1,64 +1,38 @@
-# ECOCAUSAL AI hybrid backend
+# ECOCAUSAL AI
 
-## Routing strategy
-ECOCAUSAL uses local-first hybrid routing:
-1. Try the configured local Ollama-compatible endpoint.
-2. Only send a request to the cloud provider when the client explicitly sets `allow_cloud_fallback: true`.
-3. If local inference is unavailable and cloud fallback was not approved, return a clear error without sending the prompt externally.
-
-The initial version supports text chat. Camera upload, multimodal image payloads, retrieval, and causal-analysis tools are separate implementation phases and are not yet active.
-
-## Configure local Ollama
-Install Ollama on the same machine/network as the backend and pull a model suitable for that hardware. Example:
-
-```bash
-ollama pull qwen3:8b
-```
-
-Set backend environment variables:
-- `ECOCAUSAL_MODEL_STRATEGY=local_first`
-- `ECOCAUSAL_LOCAL_BASE_URL=http://127.0.0.1:11434/v1`
-- `ECOCAUSAL_LOCAL_MODEL=qwen3:8b`
-
-Ollama local inference does not require an API key. See https://docs.ollama.com/api/openai-compatibility
-
-## Optional cloud fallback
-Configure these values only in the backend hosting provider's encrypted environment/secret manager:
-- `ECOCAUSAL_CLOUD_BASE_URL`
-- `ECOCAUSAL_CLOUD_MODEL`
-- `ECOCAUSAL_CLOUD_API_KEY`
-
-Never commit real credentials, add them to the Android app, or paste them into public issues. GitHub repository/environment secrets are an option for CI workflows, but production runtime credentials belong in the backend host's secret manager.
+Local-first scientific assistant with text inference, optional local vision, Europe PMC literature retrieval, structured causal-analysis prompts, bearer-token API protection, and an Android camera/chat client.
 
 ## API
-- `GET /health`: service health.
-- `GET /v1/providers`: readiness flags only; never returns secrets or endpoint URLs.
-- `POST /v1/chat`: accepts `message`, optional `domain`, and `allow_cloud_fallback` (false by default).
+- `GET /health` — public health check.
+- `GET /v1/providers` — provider readiness.
+- `POST /v1/chat` — local-first text chat.
+- `POST /v1/causal-analysis` — structured causal-inference assessment; not proof of causality.
+- `GET /v1/research?q=...` — bibliographic metadata and abstracts from Europe PMC.
+- `POST /v1/vision/analyze` — JPEG/PNG/WEBP image upload, max 8 MB, to local vision model.
 
-Example request:
+When `ECOCAUSAL_API_TOKEN` is configured, all `/v1` routes require `Authorization: Bearer <token>`. The Windows setup script creates a private local token file.
 
-```json
-{
-  "message": "Explain the possible causes of chlorosis in a plant.",
-  "domain": "botany",
-  "allow_cloud_fallback": false
-}
+## Models
+Text: `ECOCAUSAL_LOCAL_BASE_URL=http://127.0.0.1:11434/v1`, `ECOCAUSAL_LOCAL_MODEL=qwen3:1.7b`.
+Vision: install `ollama pull moondream` and set `ECOCAUSAL_VISION_MODEL=moondream`. Image analysis remains unavailable until this is configured. 8 GB RAM is constrained; avoid concurrent large models. Image uploads are local-only in this version.
+
+Cloud fallback remains explicit per text request and requires backend-side credentials. Never commit API keys.
+
+## Windows 11
+From repository root:
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\backend\scripts\setup_windows.ps1
+.\backend\scripts\run_windows.ps1
 ```
+The launcher prints the generated API token once. Store it privately; do not share screenshots containing it.
 
-## Run locally
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
+For a physical Android phone, enter the laptop's private Wi-Fi IPv4 address (from `ipconfig`) and token in the app. Both devices must use the same trusted Wi-Fi. The emulator default is `http://10.0.2.2:8000`.
 
-## Tests
-From this directory: `PYTHONPATH=. pytest -q`
+## Android APK
+The Android Studio project is under `android/`. It supports backend URL/token configuration, camera capture, text chat, and image upload. GitHub Actions builds a debug APK on Android changes or manual workflow dispatch; download the APK artifact from a successful run. It is not a Play Store release.
 
-## Security
-- Keep credentials on the backend only.
-- Cloud fallback is explicit per request; never silently upload user content.
-- Do not log prompts, credentials, or image contents by default.
-- Use HTTPS, authentication, request limits, and tenant isolation before public deployment.
-- A health response does not prove model connectivity; verify with an authorized test request.
+## Scientific and privacy limits
+Europe PMC results are discovery records, not an endorsement of article quality or proof that an article supports a claim. Check primary sources. Causal output is a planning aid; identification requires a valid design and data. Image interpretations are uncertain and must not be treated as diagnoses or definitive species/chemical identifications.
+
+The development API binds to the local network for phone testing. Use trusted private Wi-Fi only. Do not port-forward or expose it publicly. HTTP on a private LAN is not suitable for sensitive images on untrusted networks. Before public deployment add HTTPS, robust user authentication, rate limits, quotas, audit controls and production secret management.
