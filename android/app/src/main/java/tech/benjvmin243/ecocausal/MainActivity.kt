@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
@@ -190,7 +191,7 @@ private fun EcoCausalScreen() {
             Text("ACCOUNT ACCESS", style = MaterialTheme.typography.titleLarge)
             Text(authStatus, style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(authEmail, { authEmail = it }, label = { Text("Email address") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            OutlinedTextField(authPassword, { authPassword = it }, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(authPassword, { authPassword = it }, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
                     if (authEmail.isBlank() || authPassword.length < 8) authStatus = "Enter a valid email and a password of at least 8 characters."
