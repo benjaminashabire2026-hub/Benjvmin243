@@ -141,9 +141,35 @@ function toast(message) {
   el.classList.add("show");
   setTimeout(() => el.classList.remove("show"), 2600);
 }
-function exportJSON() {
-  const blob = new Blob([JSON.stringify({ app: "ECOCAUSAL AI", version: "0.1.0", exportedAt: new Date().toISOString(), study: state.study, observations: state.observations, causalHypotheses: state.edges }, null, 2)], {type:"application/json"});
-  downloadBlob(blob, "ecocausal-research-backup.json");
+async function exportJSON() {
+  try {
+    const metadata = JSON.parse(localStorage.getItem("ecocausal-intelligence-v1") || "[]");
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open("ecocausal-photo-v1", 1);
+      request.onupgradeneeded = () => request.result.createObjectStore("photos");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const photos = await Promise.all(metadata.map(async record => {
+      const blob = await new Promise((resolve, reject) => {
+        const request = db.transaction("photos").objectStore("photos").get(record.id);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
+      if (!blob) return { ...record, imageDataUrl: null };
+      const imageDataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+      return { ...record, imageDataUrl };
+    }));
+    db.close();
+    const backup = { app: "ECOCAUSAL AI", version: "0.2.0", exportedAt: new Date().toISOString(), study: state.study, observations: state.observations, causalHypotheses: state.edges, plantImages: photos };
+    downloadBlob(new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"}), "ecocausal-research-backup.json");
+    toast("Research data and image backups exported.");
+  } catch (error) { toast("Export failed: " + error.message); }
 }
 function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);
