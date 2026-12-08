@@ -1,4 +1,4 @@
-const CACHE = "ecocausal-ai-v0-1";
+const CACHE = "ecocausal-ai-v0-2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./ecocausal-mark.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
