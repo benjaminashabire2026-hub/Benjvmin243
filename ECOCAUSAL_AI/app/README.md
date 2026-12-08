@@ -1,0 +1,39 @@
+# ECOCAUSAL AI mobile app
+
+Branded research workspace for BENJVMIN243. Built as a responsive offline-capable web app and wrapped for Android using Capacitor.
+
+## Current functions
+- Study metadata capture.
+- Plant/environment observation entry with unit and provenance fields.
+- CSV export of observations and JSON export of the full local research record.
+- Causal-hypothesis map with rationale and evidence-status labels.
+- Rejection of self-links and directed cycles.
+- Responsive mobile navigation and installable PWA manifest.
+
+## Data and scientific limitations
+This release stores data locally in the browser/WebView. It has no account system, cloud sync, server API, AI model, image-based diagnosis or causal effect estimator. The causal map records hypotheses and does not prove them. Keep independent backups using Export.
+
+## Run locally
+```bash
+npm install
+npm run dev
+```
+
+## Build web assets
+```bash
+npm run build
+```
+
+## Build Android debug APK
+```bash
+npm install
+npm run build
+npx cap add android
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+The APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+GitHub Actions builds a debug APK on each push to the ECOCAUSAL feature branch and uploads it as a downloadable workflow artifact. A debug APK is suitable for testing and direct sideloading, not Play Store publication. A separately signed release build requires a protected signing key and versioning process.
