@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "ECOCAUSAL AI",
+  "short_name": "ECOCAUSAL",
+  "description": "Evidence-led plant and environmental research by BENJVMIN243.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071c17",
+  "theme_color": "#09271f",
+  "icons": [
+    { "src": "./ecocausal-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
