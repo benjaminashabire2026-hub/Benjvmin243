@@ -10,6 +10,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ECOCAUSAL_KEYSTORE_BASE64: ${{ secrets.ECOCAUSAL_KEYSTORE_BASE64 }}
+      ECOCAUSAL_KEYSTORE_PASSWORD: ${{ env.ECOCAUSAL_KEYSTORE_PASSWORD }}
+      ECOCAUSAL_KEY_ALIAS: ${{ env.ECOCAUSAL_KEY_ALIAS }}
+      ECOCAUSAL_KEY_PASSWORD: ${{ env.ECOCAUSAL_KEY_PASSWORD }}
     steps:
       - name: Download repository source (SHA-256 Git compatible)
         env:
@@ -31,7 +36,7 @@ jobs:
       - name: Configure persistent beta signing key
         if: ${{ secrets.ECOCAUSAL_KEYSTORE_BASE64 != '' }}
         env:
-          KEYSTORE_B64: ${{ secrets.ECOCAUSAL_KEYSTORE_BASE64 }}
+          KEYSTORE_B64: ${{ env.ECOCAUSAL_KEYSTORE_BASE64 }}
         run: |
           echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/ecocausal-beta.jks"
           echo "ECOCAUSAL_KEYSTORE_PATH=$RUNNER_TEMP/ecocausal-beta.jks" >> "$GITHUB_ENV"
