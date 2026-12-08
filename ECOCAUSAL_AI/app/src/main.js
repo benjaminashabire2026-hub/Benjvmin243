@@ -208,3 +208,4 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
 render();
+document.querySelector("#app").addEventListener("ecocausal-refresh", () => render());
