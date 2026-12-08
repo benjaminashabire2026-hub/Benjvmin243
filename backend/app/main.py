@@ -10,8 +10,10 @@ app = FastAPI(title="ECOCAUSAL AI API", version="0.3.0", description="Privacy-aw
 
 async def require_api_token(authorization: Annotated[str | None, Header()] = None):
     expected = os.getenv("ECOCAUSAL_API_TOKEN", "").strip()
+    if not expected:
+        raise HTTPException(status_code=503, detail="Protected API is not configured. Run the Windows setup script to create a private API token.")
     supplied = authorization or ""
-    if expected and (not supplied.startswith("Bearer ") or not hmac.compare_digest(supplied[7:], expected)):
+    if not supplied.startswith("Bearer ") or not hmac.compare_digest(supplied[7:], expected):
         raise HTTPException(status_code=401, detail="A valid ECOCAUSAL bearer token is required.")
 
 class ChatRequest(BaseModel):
