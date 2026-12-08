@@ -1,0 +1,9 @@
+{
+  "appId": "org.benjvmin243.ecocausal",
+  "appName": "ECOCAUSAL AI",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}
