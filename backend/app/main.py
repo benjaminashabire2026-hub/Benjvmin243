@@ -19,6 +19,11 @@ class ChatRequest(BaseModel):
     domain: str = Field(default="general", max_length=100)
     allow_cloud_fallback: bool = False
 
+class ResearchSynthesisRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=500)
+    limit: int = Field(default=6, ge=1, le=10)
+    domain: str = Field(default="general", max_length=100)
+
 class CausalRequest(BaseModel):
     research_question: str = Field(min_length=5, max_length=6000)
     exposure: str = Field(min_length=1, max_length=300)
@@ -63,6 +68,41 @@ async def research(q: str = Query(min_length=2, max_length=500), limit: int = Qu
         return await search_literature(q, limit)
     except (ValueError, RuntimeError) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+@app.post("/v1/research/synthesize", dependencies=[Depends(require_api_token)])
+async def research_synthesize(request: ResearchSynthesisRequest):
+    try:
+        literature = await search_literature(request.query, request.limit)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    records = literature["results"]
+    if not records:
+        return {"analysis": "No matching records were returned by Europe PMC.", "sources": [], "evidence_status": "No retrieved evidence"}
+    source_pack = []
+    for index, item in enumerate(records, start=1):
+        source_pack.append(
+            f"[{index}] {item.get('title')} | {item.get('authors')} | {item.get('year')} | "
+            f"DOI: {item.get('doi')} | URL: {item.get('source_url')}\n"
+            f"Abstract: {item.get('abstract') or 'No abstract available'}"
+        )
+    prompt = (
+        "Synthesize only the evidence in the retrieved records below. Cite every material claim with "
+        "the supplied bracket identifiers, e.g. [1]. Distinguish findings, limitations, disagreement, "
+        "and unanswered questions. Do not invent study details or citations. If abstracts are insufficient, say so.\n\n"
+        f"Research question: {request.query}\nDomain: {request.domain}\n\n"
+        + "\n\n".join(source_pack)
+    )
+    try:
+        answer = await generate_answer(prompt, request.domain, allow_cloud_fallback=False)
+    except (ProviderNotConfigured, ProviderUnavailable) as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {
+        "analysis": answer.answer,
+        "mode": answer.mode,
+        "sources": records,
+        "evidence_status": "Synthesis is constrained to retrieved Europe PMC records; inspect the original papers before relying on conclusions.",
+    }
+
 
 @app.post("/v1/vision/analyze", dependencies=[Depends(require_api_token)])
 async def vision_analyze(question: str = Form(default="Describe visible features and uncertainties."), image: UploadFile = File(...)):
