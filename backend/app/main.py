@@ -1,6 +1,6 @@
 import hmac, os
 from typing import Annotated
-from fastapi import FastAPI, HTTPException, Depends, Header, UploadFile, File, Form
+from fastapi import FastAPI, HTTPException, Depends, Header, UploadFile, File, Form, Query
 from pydantic import BaseModel, Field
 from app.services.llm import ProviderNotConfigured, ProviderUnavailable, generate_answer, provider_status
 from app.services.research import search_literature
@@ -58,7 +58,7 @@ async def causal_analysis(request: CausalRequest):
     return {"analysis":result.answer,"mode":result.mode,"causal_claim":"Not established by this analysis alone"}
 
 @app.get("/v1/research", dependencies=[Depends(require_api_token)])
-async def research(q: str = Field(min_length=2, max_length=500), limit: int = 8):
+async def research(q: str = Query(min_length=2, max_length=500), limit: int = Query(default=8, ge=1, le=20)):
     try:
         return await search_literature(q, limit)
     except (ValueError, RuntimeError) as exc:
