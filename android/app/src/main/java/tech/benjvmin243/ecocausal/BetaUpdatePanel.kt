@@ -52,7 +52,7 @@ fun BetaUpdatePanel() {
             Text("BETA UPDATES")
             Text("Installed build: $currentCode")
             Text(status)
-            Row(horizontalArrangement = Arrangement.spacedBy(androidx.compose.ui.unit.dp(8))) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     if (checking) return@OutlinedButton
                     checking = true
