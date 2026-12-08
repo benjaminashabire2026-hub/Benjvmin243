@@ -114,7 +114,7 @@ private fun EcoCausalScreen() {
     fun searchResearch() {
         if (question.isBlank()) { answer = "Enter a literature search query."; return }
         val encoded = URLEncoder.encode(question, "UTF-8")
-        execute(requestHeaders(Request.Builder().url("${apiBase.trim().trimEnd('/')}/v1/research?q=$encoded&limit=8")).get()).build())
+        execute(requestHeaders(Request.Builder().url("${apiBase.trim().trimEnd('/')}/v1/research?q=$encoded&limit=8")).get().build())
     }
 
     fun causalAssessment() {
