@@ -1,9 +1,7 @@
 package tech.benjvmin243.ecocausal
 
-import android.content.ContentValues
 import android.graphics.Bitmap
 import android.os.Bundle
-import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,8 +16,10 @@ import androidx.compose.ui.unit.dp
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.net.URLEncoder
 import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
@@ -34,71 +34,129 @@ private fun EcoCausalScreen() {
     var apiBase by remember { mutableStateOf("http://10.0.2.2:8000") }
     var token by remember { mutableStateOf("") }
     var question by remember { mutableStateOf("") }
-    var answer by remember { mutableStateOf("ECOCAUSAL AI is ready to connect to your backend.") }
+    var exposure by remember { mutableStateOf("") }
+    var outcome by remember { mutableStateOf("") }
+    var confounders by remember { mutableStateOf("") }
+    var answer by remember { mutableStateOf("Connect to your ECOCAUSAL backend to begin.") }
     var busy by remember { mutableStateOf(false) }
     var photo by remember { mutableStateOf<Bitmap?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) {
         photo = it
-        if (it != null) answer = "Image captured. Enter a question, then select Analyse image."
+        if (it != null) answer = "Photo captured. Add a question and select Analyse image."
     }
     val client = remember { OkHttpClient.Builder().callTimeout(150, TimeUnit.SECONDS).build() }
 
-    fun headers(builder: Request.Builder): Request.Builder {
-        if (token.isNotBlank()) builder.header("Authorization", "Bearer $token")
+    fun requestHeaders(builder: Request.Builder): Request.Builder {
+        if (token.isNotBlank()) builder.header("Authorization", "Bearer ${token.trim()}")
         return builder
     }
-    fun runChat(withImage: Boolean) {
-        if (question.isBlank() || busy) return
+
+    fun execute(request: Request) {
+        if (busy) return
         busy = true
-        answer = "Processing..."
-        val base = apiBase.trim().trimEnd('/')
-        val authToken = token
-        val prompt = question
-        val bitmap = if (withImage) photo else null
+        answer = "Working..."
         Thread {
             try {
-                val request: Request
-                if (bitmap != null) {
-                    val bytes = ByteArrayOutputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out); out.toByteArray() }
-                    val body = MultipartBody.Builder().setType(MultipartBody.FORM)
-                        .addFormDataPart("question", prompt)
-                        .addFormDataPart("image", "capture.jpg", bytes.toRequestBody("image/jpeg".toMediaType()))
-                        .build()
-                    request = headers(Request.Builder().url("$base/v1/vision/analyze").post(body)).build()
-                } else {
-                    val json = JSONObject().put("message", prompt).put("domain", "general").put("allow_cloud_fallback", false)
-                    request = headers(Request.Builder().url("$base/v1/chat").post(json.toString().toRequestBody("application/json".toMediaType()))).build()
-                }
                 client.newCall(request).execute().use { response ->
-                    val text = response.body?.string().orEmpty()
-                    if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}: $text")
-                    val obj = JSONObject(text)
-                    val result = obj.optString("answer", text)
+                    val raw = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) throw IllegalStateException("HTTP ${response.code}: $raw")
+                    val json = JSONObject(raw)
+                    val result = when {
+                        json.has("answer") -> json.optString("answer")
+                        json.has("analysis") -> json.optString("analysis")
+                        json.has("results") -> {
+                            val list = json.optJSONArray("results") ?: JSONArray()
+                            buildString {
+                                append("Literature results: ${json.optInt("count")}\n\n")
+                                for (i in 0 until list.length()) {
+                                    val item = list.optJSONObject(i) ?: continue
+                                    append("${i + 1}. ${item.optString("title")} (${item.optString("year")})\n")
+                                    append("${item.optString("authors")}\n")
+                                    append("${item.optString("journal")}\n")
+                                    append("${item.optString("source_url")}\n")
+                                    append("${item.optString("abstract").take(650)}\n\n")
+                                }
+                            }
+                        }
+                        else -> raw
+                    }
                     (context as? ComponentActivity)?.runOnUiThread { answer = result; busy = false }
                 }
             } catch (e: Exception) {
-                (context as? ComponentActivity)?.runOnUiThread { answer = "Connection error: ${e.message}"; busy = false }
+                (context as? ComponentActivity)?.runOnUiThread { answer = "Request failed: ${e.message}"; busy = false }
             }
         }.start()
     }
 
+    fun askAi() {
+        if (question.isBlank()) { answer = "Enter a question first."; return }
+        val json = JSONObject().put("message", question).put("domain", "environmental science").put("allow_cloud_fallback", false)
+        execute(requestHeaders(Request.Builder().url("${apiBase.trim().trimEnd('/')}/v1/chat")
+            .post(json.toString().toRequestBody("application/json".toMediaType()))).build())
+    }
+
+    fun analysePhoto() {
+        val bitmap = photo
+        if (bitmap == null) { answer = "Capture a photo first."; return }
+        if (question.isBlank()) { answer = "Enter what you want the image analysed for."; return }
+        val bytes = ByteArrayOutputStream().use { out ->
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
+            out.toByteArray()
+        }
+        val body = MultipartBody.Builder().setType(MultipartBody.FORM)
+            .addFormDataPart("question", question)
+            .addFormDataPart("image", "capture.jpg", bytes.toRequestBody("image/jpeg".toMediaType()))
+            .build()
+        execute(requestHeaders(Request.Builder().url("${apiBase.trim().trimEnd('/')}/v1/vision/analyze").post(body)).build())
+    }
+
+    fun searchResearch() {
+        if (question.isBlank()) { answer = "Enter a literature search query."; return }
+        val encoded = URLEncoder.encode(question, "UTF-8")
+        execute(requestHeaders(Request.Builder().url("${apiBase.trim().trimEnd('/')}/v1/research?q=$encoded&limit=8")).get()).build())
+    }
+
+    fun causalAssessment() {
+        if (question.isBlank() || exposure.isBlank() || outcome.isBlank()) {
+            answer = "Enter the research question, exposure and outcome."
+            return
+        }
+        val confounderList = confounders.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val json = JSONObject().put("research_question", question)
+            .put("exposure", exposure).put("outcome", outcome)
+            .put("candidate_confounders", JSONArray(confounderList))
+            .put("domain", "environmental science")
+        execute(requestHeaders(Request.Builder().url("${apiBase.trim().trimEnd('/')}/v1/causal-analysis")
+            .post(json.toString().toRequestBody("application/json".toMediaType()))).build())
+    }
+
     MaterialTheme {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("ECOCAUSAL AI", style = MaterialTheme.typography.headlineMedium)
             Text("BENJVMIN243 TECH • Scientific intelligence")
-            OutlinedTextField(apiBase, { apiBase = it }, label = { Text("Backend URL") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(token, { token = it }, label = { Text("Private API token") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(question, { question = it }, label = { Text("Ask a scientific question") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+            OutlinedTextField(apiBase, { apiBase = it }, label = { Text("Backend URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(token, { token = it }, label = { Text("Private API token") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            HorizontalDivider()
+            Text("Scientific assistant", style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(question, { question = it }, label = { Text("Question or research topic") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { camera.launch(null) }) { Text("Open camera") }
-                Button(onClick = { runChat(false) }, enabled = !busy) { Text("Ask AI") }
+                Button(onClick = { askAi() }, enabled = !busy) { Text("Ask AI") }
+                OutlinedButton(onClick = { camera.launch(null) }, enabled = !busy) { Text("Camera") }
             }
-            Button(onClick = { runChat(true) }, enabled = !busy && photo != null, modifier = Modifier.fillMaxWidth()) { Text("Analyse captured image") }
+            Button(onClick = { analysePhoto() }, enabled = !busy && photo != null, modifier = Modifier.fillMaxWidth()) { Text("Analyse captured image") }
+            Button(onClick = { searchResearch() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Search scientific literature") }
+            HorizontalDivider()
+            Text("Causal analysis", style = MaterialTheme.typography.titleLarge)
+            OutlinedTextField(exposure, { exposure = it }, label = { Text("Exposure / possible cause") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(outcome, { outcome = it }, label = { Text("Outcome") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(confounders, { confounders = it }, label = { Text("Possible confounders (comma-separated)") }, modifier = Modifier.fillMaxWidth())
+            Button(onClick = { causalAssessment() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Assess causal model") }
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            Text("Response", style = MaterialTheme.typography.titleMedium)
+            HorizontalDivider()
+            Text("ECOCAUSAL response", style = MaterialTheme.typography.titleMedium)
             Text(answer)
-            Text("Image analysis requires a configured local vision model. Do not send confidential images to an untrusted network.", style = MaterialTheme.typography.bodySmall)
+            Text("Vision requires a locally installed vision model. Literature search sends the query to Europe PMC. Do not use an untrusted network for private research data.", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
