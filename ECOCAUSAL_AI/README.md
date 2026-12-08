@@ -53,3 +53,12 @@ Third-party packages, datasets, models and adapted code must retain their origin
 
 ## Research governance
 Do not upload identifiable, confidential or restricted data. Record data licences, collection methods, units, missingness and provenance. Treat generated hypotheses as hypotheses until independently tested.
+
+
+## Mobile application
+A branded, offline-capable research workspace is being built in `app/` using Vite and Capacitor. It supports study setup, provenance-aware observation entry, CSV/JSON export and a causal-hypothesis map. Data remains on the device in this prototype.
+
+- App source and Android build instructions: [app/README.md](app/README.md)
+- Android application ID: `org.benjvmin243.ecocausal`
+- Android build workflow: `.github/workflows/ecocausal-android-apk.yml`
+- A debug APK is produced by GitHub Actions when the Android workflow succeeds. Debug builds are for testing/sideloading, not Play Store publication.
