@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -47,7 +48,7 @@ fun BetaUpdatePanel() {
     val client = remember { OkHttpClient.Builder().callTimeout(30, TimeUnit.SECONDS).build() }
 
     Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors()) {
-        Column(verticalArrangement = Arrangement.spacedBy(androidx.compose.ui.unit.dp(8))) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("BETA UPDATES")
             Text("Installed build: $currentCode")
             Text(status)
