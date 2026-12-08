@@ -9,6 +9,9 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
+import java.security.MessageDigest
+import java.security.SecureRandom
+import android.util.Base64
 
 /** Supabase Auth REST client. Publishable key is public; never embed service-role keys. */
 class SupabaseAuth(private val context: Context) {
@@ -59,20 +62,40 @@ class SupabaseAuth(private val context: Context) {
         acceptSession(request("verify", JSONObject().put("phone", phoneE164).put("token", code).put("type", "sms")))
     fun launchOAuth(provider: String) {
         require(provider == "google" || provider == "github")
+        val random = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        val verifier = Base64.encodeToString(random, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        val challengeBytes = MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII))
+        val challenge = Base64.encodeToString(challengeBytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
+        context.getSharedPreferences("ecocausal_auth", Context.MODE_PRIVATE)
+            .edit().putString("pkce_verifier", verifier).apply()
         val url = Uri.parse("$PROJECT_URL/auth/v1/authorize").buildUpon()
             .appendQueryParameter("provider", provider)
-            .appendQueryParameter("redirect_to", REDIRECT_URI).build()
+            .appendQueryParameter("redirect_to", REDIRECT_URI)
+            .appendQueryParameter("code_challenge", challenge)
+            .appendQueryParameter("code_challenge_method", "s256")
+            .build()
         context.startActivity(Intent(Intent.ACTION_VIEW, url))
     }
     fun handleCallback(uri: Uri): String {
+        val error = uri.getQueryParameter("error_description") ?: uri.getQueryParameter("error")
+        if (error != null) throw IllegalStateException(error)
+        val code = uri.getQueryParameter("code")
+        if (code != null) {
+            val prefs = context.getSharedPreferences("ecocausal_auth", Context.MODE_PRIVATE)
+            val verifier = prefs.getString("pkce_verifier", null)
+                ?: throw IllegalStateException("Sign-in verifier missing. Please retry OAuth sign-in.")
+            val session = request("token?grant_type=pkce",
+                JSONObject().put("auth_code", code).put("code_verifier", verifier))
+            prefs.edit().remove("pkce_verifier").apply()
+            return acceptSession(session).let { "Signed in as $it." }
+        }
         val values = uri.fragment.orEmpty().split("&").mapNotNull {
             val p = it.split("=", limit = 2)
             if (p.size == 2) p[0] to Uri.decode(p[1]) else null
         }.toMap()
         accessToken = values["access_token"]
         refreshToken = values["refresh_token"]
-        if (accessToken == null) throw IllegalStateException(
-            uri.getQueryParameter("error_description") ?: uri.getQueryParameter("error") ?: "No session token returned")
+        if (accessToken == null) throw IllegalStateException("No authorization code or session token returned")
         return "Signed in successfully."
     }
     fun signOut() {
