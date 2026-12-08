@@ -25,7 +25,9 @@ if (-not (Test-Path "backend/.venv")) { python -m venv backend/.venv }
 & "backend/.venv/Scripts/python.exe" -m pip install -r backend/requirements.txt
 if (-not (Test-Path "backend/.api-token")) {
     $bytes = New-Object byte[] 32
-    [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+    $rng = New-Object System.Security.Cryptography.RNGCryptoServiceProvider
+    $rng.GetBytes($bytes)
+    $rng.Dispose()
     $token = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
     Set-Content -Path "backend/.api-token" -Value $token -NoNewline
     Write-Host "Created private API token at backend/.api-token"
