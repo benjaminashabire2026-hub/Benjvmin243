@@ -7,10 +7,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -43,6 +45,7 @@ private fun EcoCausalScreen() {
     var outcome by remember { mutableStateOf("") }
     var confounders by remember { mutableStateOf("") }
     var answer by remember { mutableStateOf("Connect to your ECOCAUSAL backend to begin.") }
+    var backendStatus by remember { mutableStateOf("Not connected — test your backend connection.") }
     var busy by remember { mutableStateOf(false) }
     var photo by remember { mutableStateOf<Bitmap?>(null) }
     var authEmail by remember { mutableStateOf("") }
@@ -140,6 +143,46 @@ private fun EcoCausalScreen() {
         }.start()
     }
 
+    fun checkBackend() {
+        if (busy) return
+        val base = apiBase.trim().trimEnd('/')
+        if (!base.startsWith("http://") && !base.startsWith("https://")) {
+            backendStatus = "Enter a valid backend URL beginning with http:// or https://."
+            return
+        }
+        busy = true
+        backendStatus = "Checking backend health and AI provider configuration…"
+        Thread {
+            try {
+                val healthRequest = Request.Builder().url("$base/health").get().build()
+                val healthText = client.newCall(healthRequest).execute().use { response ->
+                    val raw = response.body?.string().orEmpty()
+                    if (!response.isSuccessful) throw IllegalStateException("Health check HTTP ${response.code}: $raw")
+                    raw
+                }
+                var providerText = "Backend reachable. Enter your private API token to check AI provider readiness."
+                if (token.isNotBlank()) {
+                    val providerRequest = requestHeaders(Request.Builder().url("$base/v1/providers")).get().build()
+                    providerText = client.newCall(providerRequest).execute().use { response ->
+                        val raw = response.body?.string().orEmpty()
+                        if (!response.isSuccessful) throw IllegalStateException("Provider check HTTP ${response.code}: $raw")
+                        val json = JSONObject(raw)
+                        "Backend online • Strategy: ${json.optString("strategy")} • Local AI configured: ${json.optBoolean("local_configured")} • Cloud configured: ${json.optBoolean("cloud_configured")} • Vision configured: ${json.optBoolean("vision_model_configured")}"
+                    }
+                }
+                (context as? ComponentActivity)?.runOnUiThread {
+                    backendStatus = providerText
+                    answer = "Connection test passed. ${healthText.take(250)}"
+                    busy = false
+                }
+            } catch (e: Exception) {
+                (context as? ComponentActivity)?.runOnUiThread {
+                    backendStatus = "Connection failed: ${e.message}"
+                    busy = false
+                }
+            }
+        }.start()
+    }
     fun askAi() {
         if (question.isBlank()) { answer = "Enter a question first."; return }
         val json = JSONObject().put("message", question).put("domain", "environmental science").put("allow_cloud_fallback", false)
@@ -219,8 +262,17 @@ private fun EcoCausalScreen() {
                             RoundedCornerShape(50)
                         )
                     )
-                    Text("ECOCAUSAL AI", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-                    Text("SCIENTIFIC INTELLIGENCE", style = MaterialTheme.typography.labelLarge, color = Color(0xFFBDE8D2))
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ecocausal_logo),
+                            contentDescription = "ECOCAUSAL AI leaf and molecular network logo",
+                            modifier = Modifier.size(64.dp)
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            Text("ECOCAUSAL AI", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                            Text("SCIENTIFIC INTELLIGENCE", style = MaterialTheme.typography.labelLarge, color = Color(0xFFBDE8D2))
+                        }
+                    }
                     Text("Plants • Biochemistry • Environment", style = MaterialTheme.typography.bodyMedium, color = Color.White)
                     Text("A BENJVMIN243 TECH innovation", style = MaterialTheme.typography.labelMedium, color = Color(0xFFE3F2E9))
                 }
@@ -259,7 +311,10 @@ private fun EcoCausalScreen() {
             OutlinedButton(onClick = { runAuth { supabase.signOut(); "Signed out." } }, enabled = !authBusy && supabase.accessToken != null, modifier = Modifier.fillMaxWidth()) { Text("Sign out") }
             HorizontalDivider()
             OutlinedTextField(apiBase, { apiBase = it }, label = { Text("Backend URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            OutlinedTextField(token, { token = it }, label = { Text("Private API token") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            OutlinedTextField(token, { token = it }, label = { Text("Private API token") }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation())
+            Text("On a physical phone, use your laptop's Wi-Fi IPv4 address (for example, http://192.168.1.20:8000), not 10.0.2.2.", style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = { checkBackend() }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Test backend connection") }
+            Text(backendStatus, style = MaterialTheme.typography.bodySmall)
             HorizontalDivider()
             Text("Scientific assistant", style = MaterialTheme.typography.titleLarge)
             OutlinedTextField(question, { question = it }, label = { Text("Question or research topic") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
