@@ -1,6 +1,6 @@
 # ECOCAUSAL AI mobile app
 
-Branded research workspace for BENJVMIN243. Built as a responsive offline-capable web app and wrapped for Android using Capacitor.
+Branded research workspace for BENJVMIN243. Current app milestone: v0.2 hybrid plant intelligence. Built as a responsive offline-capable web app and wrapped for Android using Capacitor.
 
 ## Current functions
 - Native Android camera capture and image-picker fallback.
