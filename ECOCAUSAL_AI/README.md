@@ -23,21 +23,21 @@ A predictive association, model explanation, attention map or feature-importance
 - **Application layer:** research dashboard and API (planned).
 
 ## Current prototype
-The initial Python foundation includes:
-- causal_graph.py: a DAG structure that requires a rationale and evidence-status label for each directed edge. It checks graph structure; it does not prove causal direction.
+- causal_graph.py: DAG structure requiring a rationale and evidence-status label for each directed edge. It checks graph structure; it does not prove causal direction.
 - data_model.py: study metadata and provenance-aware numeric observations, with checks for timezone-aware timestamps, finite values, study membership, declared variables, units and duplicate record IDs.
-- tests/: automated tests for the graph and data model.
+- examples/validate_field_observations.py: a runnable synthetic example. All example values are invented for software testing, not biological evidence.
+- tests/: automated tests for graph and data-model validation.
 
 ## Repository map
 - docs/RESEARCH_GAP_REGISTER.md — preliminary gap hypotheses and evidence status.
-- docs/RELATED_WORK_AND_RESEARCH_GAPS.md — desk review of neighbouring work and candidate contribution.
+- docs/RELATED_WORK_AND_RESEARCH_GAPS.md — preliminary related-work review, including African and Ugandan precedents.
 - docs/SCIENTIFIC_STANDARDS.md — evidence and causal-claim rules.
-- src/ecocausal/ — initial Python domain model.
+- src/ecocausal/ — Python domain model.
 - tests/ — automated tests.
-- .github/workflows/ecocausal-tests.yml — CI test workflow.
+- .github/workflows/ecocausal-tests.yml — CI workflow; retrieves source through the GitHub API because the hosted git checkout currently reports an object-format mismatch.
 
 ## Status
-**Early software prototype.** The schema and graph validation are under development. The latest GitHub Actions run must pass before the tests can be reported as verified. No plant-specific causal model has yet been validated. No biological causal effect is estimated by this scaffold.
+**Early software prototype.** GitHub Actions has passed 16 automated tests and executed the synthetic observation example. This verifies the current software checks only. No plant-specific causal model has yet been validated, and no biological causal effect is estimated by this scaffold.
 
 ## Development
 Python 3.10+ recommended.
@@ -45,6 +45,7 @@ Python 3.10+ recommended.
 ```bash
 python -m pip install -e ".[dev]"
 pytest
+PYTHONPATH=src python examples/validate_field_observations.py
 ```
 
 ## Attribution and licences
