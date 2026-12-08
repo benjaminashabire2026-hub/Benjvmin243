@@ -9,7 +9,13 @@ if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) { throw "Ollama is 
 $env:ECOCAUSAL_MODEL_STRATEGY = "local_first"
 $env:ECOCAUSAL_LOCAL_BASE_URL = "http://127.0.0.1:11434/v1"
 $env:ECOCAUSAL_LOCAL_MODEL = "qwen3:1.7b"
-$env:ECOCAUSAL_VISION_MODEL = "moondream"
+$visionInstalled = (ollama list | Select-String -Pattern "^moondream\s").Count -gt 0
+if ($visionInstalled) {
+    $env:ECOCAUSAL_VISION_MODEL = "moondream"
+} else {
+    $env:ECOCAUSAL_VISION_MODEL = ""
+    Write-Host "Vision model not installed. To enable camera analysis, run: ollama pull moondream"
+}
 $env:ECOCAUSAL_API_TOKEN = (Get-Content $TokenFile -Raw).Trim()
 $env:ECOCAUSAL_CLOUD_BASE_URL = ""
 $env:ECOCAUSAL_CLOUD_MODEL = ""
