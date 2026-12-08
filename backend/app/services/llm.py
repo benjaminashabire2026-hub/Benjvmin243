@@ -48,6 +48,8 @@ def provider_status() -> dict:
         "local_configured": local_ready,
         "cloud_configured": cloud_ready,
         "cloud_fallback_requires_request_consent": True,
+        "vision_model_configured": bool(_env("ECOCAUSAL_LOCAL_BASE_URL") and _env("ECOCAUSAL_VISION_MODEL")),
+        "api_token_required": bool(_env("ECOCAUSAL_API_TOKEN")),
     }
 
 
