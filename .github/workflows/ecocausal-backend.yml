@@ -1,6 +1,7 @@
 name: ECOCAUSAL backend checks
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - "backend/**"
@@ -9,6 +10,8 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/ecocausal-backend.yml"
+permissions:
+  contents: read
 
 jobs:
   test:
