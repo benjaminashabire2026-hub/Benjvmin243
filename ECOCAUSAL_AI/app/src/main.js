@@ -53,7 +53,7 @@ function header() {
 }
 function sidebar() {
   return `<aside class="sidebar"><div class="side-label">WORKSPACE</div>${nav.map(([id,label,ico]) => `<button class="nav-link ${active===id?"active":""}" data-page="${id}">${icon(ico)}<span>${label}</span></button>`).join("")}
-  <div class="side-bottom"><div class="mini-brand"><span class="rainbow-line"></span><b>Think scientifically.</b><small>Trace evidence. Test causes.</small></div><span class="version">ECOCAUSAL AI · v0.2</span></div></aside>`;
+  <div class="side-bottom"><div class="mini-brand"><span class="rainbow-line"></span><b>Think scientifically.</b><small>Trace evidence. Test causes.</small></div><span class="version">ECOCAUSAL AI · v0.3</span></div></aside>`;
 }
 function overview() {
   const obs = state.observations.length;
@@ -166,7 +166,7 @@ async function exportJSON() {
       return { ...record, imageDataUrl };
     }));
     db.close();
-    const backup = { app: "ECOCAUSAL AI", version: "0.2.0", exportedAt: new Date().toISOString(), study: state.study, observations: state.observations, causalHypotheses: state.edges, plantImages: photos };
+    const backup = { app: "ECOCAUSAL AI", version: "0.3.0", exportedAt: new Date().toISOString(), study: state.study, observations: state.observations, causalHypotheses: state.edges, plantImages: photos };
     downloadBlob(new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"}), "ecocausal-research-backup.json");
     toast("Research data and image backups exported.");
   } catch (error) { toast("Export failed: " + error.message); }
