@@ -53,7 +53,7 @@ function header() {
 }
 function sidebar() {
   return `<aside class="sidebar"><div class="side-label">WORKSPACE</div>${nav.map(([id,label,ico]) => `<button class="nav-link ${active===id?"active":""}" data-page="${id}">${icon(ico)}<span>${label}</span></button>`).join("")}
-  <div class="side-bottom"><div class="mini-brand"><span class="rainbow-line"></span><b>Think scientifically.</b><small>Trace evidence. Test causes.</small></div><span class="version">ECOCAUSAL AI · v0.1</span></div></aside>`;
+  <div class="side-bottom"><div class="mini-brand"><span class="rainbow-line"></span><b>Think scientifically.</b><small>Trace evidence. Test causes.</small></div><span class="version">ECOCAUSAL AI · v0.2</span></div></aside>`;
 }
 function overview() {
   const obs = state.observations.length;
