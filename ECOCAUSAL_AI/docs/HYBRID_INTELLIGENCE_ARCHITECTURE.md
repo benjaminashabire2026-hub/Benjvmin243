@@ -23,3 +23,14 @@ Return JSON with summary, visible observations, competing hypotheses, uncertaint
 - No validated offline neural model is bundled.
 - No cloud provider is deployed/configured by default; a compatible trusted HTTPS service is required.
 - No causal effect is estimated. Mechanistic explanations remain hypotheses until tested with suitable data and designs.
+
+
+## Gemini vision service integration (December 2026)
+- Mobile app calls `https://ecocausal-ai-intelligence-api-ashbenjamin77-4041.vercel.app/api/plant-analysis` only when the user presses the cloud-analysis button.
+- Vercel serverless function proxies JPEG/PNG/WebP image data to Gemini `gemini-3.5-flash-lite` using server-side `GEMINI_API_KEY`.
+- API key is not included in APK or public source.
+- Function enforces MIME type, payload size, method checks, no-store response headers, and best-effort per-instance IP rate limiting (8 requests/minute). This is not a substitute for persistent rate limiting or user authentication.
+- API does not persist images or analysis output. Provider processing is subject to Google's API terms and data-use policy.
+- Free tier currently lists free input/output for supported models but says submitted content may be used to improve Google products. Do not send confidential research images on the free tier. See https://ai.google.dev/gemini-api/docs/pricing.
+- Vercel endpoint is deployed separately from GitHub; linking the Git repository to Vercel was blocked because the connected Vercel integration lacks GitHub admin/write access. The source endpoint remains committed in this repository.
+- Add `GEMINI_API_KEY` as a Secret in Vercel Project Settings → Environment Variables, target Production, then redeploy. Never commit the key or paste it into the mobile app.
