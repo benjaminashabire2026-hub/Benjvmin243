@@ -5,7 +5,6 @@ import pytest
 from app.services import llm
 
 
-@pytest.mark.asyncio
 def test_cloud_fallback_requires_explicit_consent(monkeypatch):
     monkeypatch.setenv("ECOCAUSAL_MODEL_STRATEGY", "local_first")
     monkeypatch.setenv("ECOCAUSAL_LOCAL_BASE_URL", "http://127.0.0.1:11434/v1")
