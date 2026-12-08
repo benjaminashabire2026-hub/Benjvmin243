@@ -1,9 +1,13 @@
 # ECOCAUSAL AI mobile app
 
-Branded research workspace for BENJVMIN243. Current app milestone: v0.2 hybrid plant intelligence. Built as a responsive offline-capable web app and wrapped for Android using Capacitor.
+Branded research workspace for BENJVMIN243. Current app milestone: v0.3 scanner rebuild. Built as a responsive offline-capable web app and wrapped for Android using Capacitor.
 
 ## Current functions
-- Native Android camera capture and image-picker fallback.
+- Native Android camera capture with explicit camera source, permission request, and image-picker fallback.
+- Browser/Android file-picker fallback when native capture is unavailable.
+- Image format validation, 15 MB input limit, orientation-aware decoding, and local JPEG compression.
+- Improved colour-proxy screening with image brightness and background-candidate indicators.
+- Structured AI report presentation for visible observations, differential hypotheses, verification steps and causal limits.
 - Local image storage in IndexedDB, separate from research metadata.
 - On-device colour-feature screening (green/yellow/brown pixel proxies and brightness).
 - Rule-based scientific reasoning with competing explanations and suggested follow-up measurements.
