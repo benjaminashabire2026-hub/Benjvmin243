@@ -1,19 +1,18 @@
-# BENJVMIN243 TECH
+# UNIVERSE243
 
-A project portfolio and development workspace for BENJVMIN243 TECH.
+An immersive browser-based world hub for learning, games, creativity and discovery.
 
-## Featured project: ECOCAUSAL AI
+## Included
+- Responsive world hub with an animated cosmic environment and 3D-inspired planetary scene.
+- Eight district portals and nine subject pathways.
+- Time-phase control that changes the scene's visual state (a 4D-inspired interaction, not physical 4D).
+- Knowledge Quest quiz with XP rewards.
+- Ben, a local in-world guide with topic-aware starter responses.
+- Creation studio with browser-local draft storage.
+- Browser-local progress and visit tracking.
 
-ECOCAUSAL AI is being developed as a hybrid scientific-intelligence platform combining multimodal interaction, visual analysis, scientific research, structured reasoning, causal analysis, and user-controlled knowledge.
+## Deploy
+Static HTML site served from index.html. Connect this repository to Vercel; no build command is required.
 
-The project is designed to be free-first, privacy-conscious, evidence-grounded, and deployable to Android.
-
-See [the intelligence architecture](docs/ECOCAUSAL_INTELLIGENCE_ARCHITECTURE.md) for the technical blueprint.
-
-## Engineering principles
-- Evidence before confidence.
-- Correlation is not causation.
-- User consent before camera or microphone access.
-- No secrets or API keys in client code or source control.
-- No claims of a tested APK until a real build has passed.
-- No paid infrastructure without explicit approval.
+## Current limitations
+No real-time multiplayer, user accounts, cloud-synced progress, live generative AI, cinema/music streaming or navigable WebGL city yet. These require additional backend services and integrations. Never put API keys in browser code.
