@@ -1,3 +1,4 @@
+import asyncio
 import httpx
 import pytest
 
@@ -5,7 +6,7 @@ from app.services import llm
 
 
 @pytest.mark.asyncio
-async def test_cloud_fallback_requires_explicit_consent(monkeypatch):
+def test_cloud_fallback_requires_explicit_consent(monkeypatch):
     monkeypatch.setenv("ECOCAUSAL_MODEL_STRATEGY", "local_first")
     monkeypatch.setenv("ECOCAUSAL_LOCAL_BASE_URL", "http://127.0.0.1:11434/v1")
     monkeypatch.setenv("ECOCAUSAL_LOCAL_MODEL", "test-local")
@@ -23,13 +24,16 @@ async def test_cloud_fallback_requires_explicit_consent(monkeypatch):
 
     monkeypatch.setattr(llm, "_call_openai_compatible", fake_call)
 
-    with pytest.raises(llm.ProviderUnavailable):
-        await llm.generate_answer("test", "general", allow_cloud_fallback=False)
+    async def exercise():
+        with pytest.raises(llm.ProviderUnavailable):
+            await llm.generate_answer("test", "general", allow_cloud_fallback=False)
 
-    assert len(calls) == 1
-    assert "127.0.0.1" in calls[0][0]
+        assert len(calls) == 1
+        assert "127.0.0.1" in calls[0][0]
 
-    result = await llm.generate_answer("test", "general", allow_cloud_fallback=True)
-    assert result.answer == "cloud answer"
-    assert result.mode == "cloud-fallback"
-    assert calls[-1][0] == "https://cloud.example/v1"
+        result = await llm.generate_answer("test", "general", allow_cloud_fallback=True)
+        assert result.answer == "cloud answer"
+        assert result.mode == "cloud-fallback"
+        assert calls[-1][0] == "https://cloud.example/v1"
+
+    asyncio.run(exercise())
