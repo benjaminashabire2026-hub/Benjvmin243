@@ -4,47 +4,47 @@ A mobile-first Progressive Web App food journal inside the `Benjvmin243` reposit
 
 ## Current capabilities
 
-- Responsive food journal interface designed for mobile and desktop.
-- Select or capture a food photo, preview it, and save a compressed copy.
-- Add a meal name and personal notes.
-- View and delete saved journal entries.
-- Store a local food profile with allergy reminders and dietary preferences.
+- Responsive mobile-first food journal.
+- Capture or select a food photo, preview it, and save a compressed copy.
+- Add a meal name and personal notes; view and delete journal entries.
+- Keep allergy reminders and dietary preferences in a local browser profile.
 - Installable PWA shell with basic offline access.
-- Input validation, HTML escaping, image-size limits, and storage error handling.
+- Optional AI image suggestions through a server-side Gemini API route.
+- Explicit photo-sharing consent before an image is sent to the AI provider.
+- Confidence bands and uncertainty notes; AI suggestions can be saved with a journal entry.
 
-## Important scope note
+## AI setup (Vercel)
 
-This release is a food-journal foundation, **not an AI food-recognition or nutrition-analysis system**. It does not identify ingredients, estimate calories, assess allergens, or provide medical advice. The interface explicitly communicates this limitation. Do not interpret a saved photo as an analysis result.
+The AI route is `/api/meal-scan/analyze`. It requires a server-side environment variable:
+
+- `GEMINI_API_KEY` — a Gemini API key stored in the Vercel project's Environment Variables. Never put this key in browser JavaScript or commit it to Git.
+- Optional `GEMINI_MODEL` — model identifier. The default is `gemini-2.5-flash`.
+
+Deploy the repository to Vercel with the repository root as the project root. Add the environment variable in the Vercel project settings, then redeploy. Without the key, the journal still works, while AI analysis returns a clear setup message.
+
+The API accepts a compressed JPEG/PNG/WEBP data URL and optional meal name. It sends the image to Gemini for candidate food names and visible components. The server does not save the image or analysis response. Provider processing is subject to Google's service terms and privacy policy.
+
+## Important limitations
+
+This is an experimental visual suggestion feature, not a validated food-recognition system. It cannot reliably identify hidden ingredients, exact recipes, portion sizes, calories, nutrients, contamination, or allergens. Confidence bands are model-generated language, not calibrated probabilities. Never rely on it for allergy or medical decisions; check packaging and ask a qualified professional when needed.
 
 ## Run locally
 
-Open this folder with a static web server. For example:
+Serve the repository root with a local server. For example:
 
 ```bash
 python -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/apps/meal-scan/` from the repository root, or serve this folder directly.
-
-A secure context (HTTPS or localhost) is required for service-worker installation and camera capture support. The file picker remains available.
-
-## Deploy
-
-The app is static and can be hosted on GitHub Pages or Vercel. For GitHub Pages, configure the repository workflow or Pages source to publish the repository root; the app will be available at:
-
-`https://<username>.github.io/<repository>/apps/meal-scan/`
+The static journal can be opened at `http://localhost:8000/apps/meal-scan/`. The AI route requires a compatible serverless environment such as Vercel; Python's static server does not run the API function.
 
 ## Local data and privacy
 
-Journal entries and profile details are stored in this browser's local storage. They are not synced between devices and may be removed if browser data is cleared. Photos are resized before storage to reduce space use. Avoid storing sensitive personal information.
+Journal entries and profile details are stored in this browser's local storage and are not synced. Clearing browser data may remove them. The selected image is sent to the configured AI provider only after the user checks the consent box and taps the analysis button. The app does not store submitted images on its server. Avoid photographing people, documents, or sensitive surroundings.
 
 ## Next engineering milestones
 
-1. Add a server-side analysis endpoint with provider abstraction and secret management.
-2. Integrate a food recognition model and return confidence-aware candidate labels.
-3. Integrate a trusted nutrition data source; distinguish measured, database-derived, and estimated values.
-4. Add ingredient/label OCR with a clear review step.
-5. Add consent, retention, deletion, and privacy controls before any cloud image processing.
-6. Test on current Android browsers and low-bandwidth connections.
-
-Never put AI provider API keys in browser JavaScript or commit them to Git.
+1. Add a trusted nutrition data source and distinguish database values from estimates.
+2. Add label OCR with a user review step.
+3. Test on Android browsers and low-bandwidth connections.
+4. Evaluate food recognition on a diverse, consented dataset, including Ugandan meals, before making accuracy claims.
