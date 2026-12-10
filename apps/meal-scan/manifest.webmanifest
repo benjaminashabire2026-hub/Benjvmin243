@@ -1,0 +1,12 @@
+{
+  "name": "Meal Scan — Food, understood",
+  "short_name": "Meal Scan",
+  "description": "A thoughtful food journal for exploring meals and food information.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7ef",
+  "theme_color": "#153d31",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
