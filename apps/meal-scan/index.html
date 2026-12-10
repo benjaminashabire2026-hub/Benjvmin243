@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#153d31">
+  <meta name="description" content="A thoughtful food journal for exploring meals, ingredients and nutrition information.">
+  <title>Meal Scan — Food, understood</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Meal Scan home"><span class="brand-icon">m<span>✳</span></span><span><b>MEAL SCAN</b><small>FOOD, UNDERSTOOD</small></span></a>
+    <button class="avatar" id="openProfile" aria-label="Open your food profile">B</button>
+  </header>
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="live-dot"></span> YOUR EVERYDAY FOOD COMPANION</p>
+        <h1>Look closer.<br><em>Eat informed.</em></h1>
+        <p class="hero-sub">Explore what’s on your plate, keep track of what matters, and make food choices with more confidence.</p>
+        <div class="hero-actions"><button class="btn btn-lime" id="startScan">＋ Start a scan</button><button class="btn btn-glass" id="viewHistory">View history <span>↗</span></button></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="plate"><div class="meal meal-one"></div><div class="meal meal-two"></div><div class="meal meal-three"></div><div class="meal meal-four"></div><span class="herb">✳</span></div><span class="visual-note">A little more<br>food awareness.</span></div>
+      <div class="hero-foot"><span>01 — DISCOVER</span><span>02 — UNDERSTAND</span><span>03 — KEEP LEARNING</span></div>
+    </section>
+
+    <section class="section scan-section" id="scanner">
+      <div class="section-head"><div><p class="eyebrow dark">START HERE</p><h2>What are we looking at?</h2><p class="muted">Add a meal photo and a few details to create a food record.</p></div><span class="step">01 / SCAN</span></div>
+      <div class="scan-layout">
+        <div class="upload-panel">
+          <label class="dropzone" for="foodImage" id="dropzone">
+            <span class="upload-symbol">↥</span><strong>Choose a food photo</strong><span>Take a picture or select one from your device</span><span class="file-hint">JPG, PNG, WEBP · MAX 8 MB</span>
+            <img id="imagePreview" alt="Preview of selected food" hidden>
+          </label>
+          <input id="foodImage" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+          <div class="form-row"><label for="foodName">Meal or food name</label><input id="foodName" maxlength="90" placeholder="e.g. matooke and groundnut sauce"></div>
+          <div class="form-row"><label for="foodNotes">What would you like to remember? <span>(optional)</span></label><textarea id="foodNotes" rows="2" maxlength="400" placeholder="Ingredients, portion notes, where you had it…"></textarea></div>
+          <button class="btn btn-primary wide" id="saveScan" disabled>Save food record <span>→</span></button>
+          <p class="tiny-note">This version saves your notes and photo locally. It does not yet identify food or calculate nutrition with AI.</p>
+        </div>
+        <aside class="scan-aside"><div class="aside-icon">✳</div><h3>Good food records start with good details.</h3><p>A clear photo, the name of the meal and any ingredients you know can make your journal more useful.</p><div class="tip"><b>Privacy first</b><span>Your records stay in this browser on this device. Avoid adding sensitive personal information.</span></div></aside>
+      </div>
+    </section>
+
+    <section class="section profile-strip">
+      <div class="profile-copy"><span class="profile-icon">♡</span><div><p class="eyebrow dark">YOUR FOOD PROFILE</p><h2>Keep your preferences in view.</h2><p class="muted" id="profileSummary">Add allergies and dietary preferences to your private profile.</p></div></div>
+      <button class="btn btn-outline" id="editProfile">Edit profile <span>↗</span></button>
+    </section>
+
+    <section class="section history-section" id="history">
+      <div class="section-head"><div><p class="eyebrow dark">YOUR FOOD JOURNAL</p><h2>Recent scans</h2><p class="muted">A personal record of the meals you’ve explored.</p></div><button class="text-link" id="clearHistory">Clear history</button></div>
+      <div id="historyList" class="history-grid"><div class="empty-card"><span>◷</span><b>Your journal starts here.</b><p>Save your first food record and it will appear in this space.</p></div></div>
+    </section>
+
+    <section class="safety-note"><span>ⓘ</span><p><b>A note about food safety</b><br>Meal Scan is an informational food journal, not a medical or diagnostic tool. Never rely on a photo to confirm that a food is allergen-free or safe to eat. Check original packaging and ask a qualified professional when needed.</p></section>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Main navigation"><a class="active" href="#home"><span>⌂</span>Home</a><a href="#scanner"><span>＋</span>Scan</a><a href="#history"><span>◷</span>Journal</a><button id="navProfile"><span>♡</span>Profile</button></nav>
+
+  <dialog id="profileDialog"><form id="profileForm" method="dialog"><div class="dialog-head"><div><p class="eyebrow dark">PERSONAL SETTINGS</p><h2>Your food profile</h2></div><button class="close" value="cancel" aria-label="Close">×</button></div><p class="muted">These details help you keep important food considerations together. They are not used to medically assess meals.</p><label class="form-row">Allergies to watch for<textarea id="allergies" rows="3" maxlength="500" placeholder="List known allergens"></textarea></label><label class="form-row">Dietary preferences<textarea id="preferences" rows="3" maxlength="500" placeholder="e.g. vegetarian, halal, lower salt"></textarea></label><button class="btn btn-primary wide" id="saveProfile" value="save">Save profile</button><p class="tiny-note">Stored only in this browser. This is not a substitute for allergy checks.</p></form></dialog>
+  <dialog id="recordDialog"><div id="recordDetails"></div><button class="btn btn-outline wide" id="closeRecord">Close</button></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer><span>MEAL SCAN <i>✳</i></span><span>Made to help you look closer.</span></footer>
+  <script src="./app.js" defer></script>
+</body>
+</html>
