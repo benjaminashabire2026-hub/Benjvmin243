@@ -6,6 +6,7 @@
   const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
   let selectedImage = null;
   let previewUrl = null;
+  let pendingAnalysis = null;
   let history = read(HISTORY_KEY, []);
   let profile = read(PROFILE_KEY, { allergies: '', preferences: '' });
 
@@ -45,8 +46,48 @@
     previewUrl = URL.createObjectURL(file);
     $('imagePreview').src = previewUrl;
     $('imagePreview').hidden = false;
+    pendingAnalysis = null;
+    $('analysisResult').hidden = true;
+    $('analyzeFood').disabled = !$('sharePhotoConsent').checked;
     $('saveScan').disabled = false;
   });
+
+  $('sharePhotoConsent').addEventListener('change', () => {
+    $('analyzeFood').disabled = !$('sharePhotoConsent').checked || !selectedImage;
+  });
+
+  $('analyzeFood').addEventListener('click', async () => {
+    if (!selectedImage || !$('sharePhotoConsent').checked) return;
+    const button = $('analyzeFood');
+    button.disabled = true; button.textContent = 'Analysing photo…';
+    $('analysisResult').hidden = false;
+    $('analysisResult').textContent = 'Sending the selected food photo securely for analysis…';
+    try {
+      const dataUrl = await compressImage(selectedImage);
+      const response = await fetch('../../api/meal-scan/analyze', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: dataUrl, mealName: $('foodName').value.trim() })
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Analysis is not available right now.');
+      pendingAnalysis = payload.analysis;
+      renderAnalysis(pendingAnalysis);
+      toast('AI suggestions are ready. Review them carefully.');
+    } catch (error) {
+      $('analysisResult').textContent = error.message || 'Could not analyse this photo.';
+      toast(error.message || 'Could not analyse this photo.');
+    } finally {
+      button.textContent = '✳ Analyse photo with AI';
+      button.disabled = !$('sharePhotoConsent').checked || !selectedImage;
+    }
+  });
+
+  function renderAnalysis(result) {
+    const candidates = (result.foodCandidates || []).map(item => `<li><strong>${escapeHTML(item.name)}</strong><span class="confidence">${escapeHTML(item.confidenceBand)} confidence</span><p>${escapeHTML(item.reason || '')}</p></li>`).join('');
+    const components = (result.visibleComponents || []).map(item => `<li>${escapeHTML(item)}</li>`).join('');
+    const uncertainties = (result.uncertainties || []).map(item => `<li>${escapeHTML(item)}</li>`).join('');
+    $('analysisResult').innerHTML = `<p class="eyebrow dark">AI IMAGE SUGGESTIONS</p><h3>${escapeHTML(result.description || 'Possible food identification')}</h3>${candidates ? `<h4>Possible matches</h4><ul>${candidates}</ul>` : ''}${components ? `<h4>Visible components</h4><ul>${components}</ul>` : ''}${uncertainties ? `<h4>What the image cannot confirm</h4><ul>${uncertainties}</ul>` : ''}<p class="analysis-warning">${escapeHTML(result.safetyNote || 'Visual suggestions are not ingredient, nutrition, or allergy verification.')}</p>`;
+  }
 
   $('saveScan').addEventListener('click', async () => {
     if (!selectedImage) return;
@@ -55,7 +96,7 @@
     $('saveScan').disabled = true;
     try {
       const dataUrl = await compressImage(selectedImage);
-      const item = { id: makeId(), name, notes, createdAt: new Date().toISOString(), image: dataUrl };
+      const item = { id: makeId(), name, notes, createdAt: new Date().toISOString(), image: dataUrl, analysis: pendingAnalysis };
       history.unshift(item);
       history = history.slice(0, 25);
       if (!persist()) { history.shift(); return; }
@@ -64,6 +105,7 @@
       $('foodImage').value = ''; selectedImage = null;
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       previewUrl = null; $('imagePreview').src = ''; $('imagePreview').hidden = true;
+      pendingAnalysis = null; $('analysisResult').hidden = true; $('sharePhotoConsent').checked = false; $('analyzeFood').disabled = true;
       toast('Food record saved on this device.');
       scrollTo('history');
     } catch (error) {
@@ -113,7 +155,8 @@
       ${item.image ? `<img class="record-photo" src="${item.image}" alt="Photo of ${escapeHTML(item.name)}">` : ''}
       <p class="muted">${escapeHTML(new Date(item.createdAt).toLocaleString())}</p>
       <p class="record-copy">${escapeHTML(item.notes || 'No additional notes were added.')}</p>
-      <p class="tiny-note">This is a saved journal entry, not an AI food identification or nutrition report.</p>
+      ${item.analysis ? `<div class="saved-analysis"><h3>Saved AI suggestions</h3><p>${escapeHTML(item.analysis.description || '')}</p><ul>${(item.analysis.foodCandidates || []).map(candidate => `<li>${escapeHTML(candidate.name)} — ${escapeHTML(candidate.confidenceBand)} confidence</li>`).join('')}</ul><p class="analysis-warning">${escapeHTML(item.analysis.safetyNote || 'Not ingredient or allergy verification.')}</p></div>` : ''}
+      <p class="tiny-note">AI image suggestions can be wrong and are not nutrition measurements or allergy checks.</p>
       <button class="text-link" id="deleteRecord" type="button">Delete this record</button>`;
     $('recordDialog').showModal();
     $('deleteRecord').addEventListener('click', () => {
