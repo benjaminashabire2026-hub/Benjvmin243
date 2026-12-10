@@ -18,7 +18,7 @@ A mobile-first Progressive Web App food journal inside the `Benjvmin243` reposit
 The AI route is `/api/meal-scan/analyze`. It requires a server-side environment variable:
 
 - `GEMINI_API_KEY` — a Gemini API key stored in the Vercel project's Environment Variables. Never put this key in browser JavaScript or commit it to Git.
-- Optional `GEMINI_MODEL` — model identifier. The default is `gemini-2.5-flash`.
+- Optional `GEMINI_MODEL` — model identifier. The default is `gemini-3.5-flash`.
 
 Deploy the repository to Vercel with the repository root as the project root. Add the environment variable in the Vercel project settings, then redeploy. Without the key, the journal still works, while AI analysis returns a clear setup message.
 
