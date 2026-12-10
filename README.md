@@ -16,3 +16,8 @@ Static HTML site served from index.html. Connect this repository to Vercel; no b
 
 ## Current limitations
 No real-time multiplayer, user accounts, cloud-synced progress, live generative AI, cinema/music streaming or navigable WebGL city yet. These require additional backend services and integrations. Never put API keys in browser code.
+
+
+## Meal Scan
+
+A separate mobile-first food journal PWA is available in [`apps/meal-scan/`](./apps/meal-scan/). It supports photo capture, local food records, personal food preferences, and offline app-shell caching. See the [Meal Scan README](./apps/meal-scan/README.md) for setup and current capabilities.
