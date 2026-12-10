@@ -2,11 +2,22 @@
 const MAX_IMAGE_CHARS = 4_200_000;
 const ALLOWED_MIME = new Set(["image/jpeg", "image/png", "image/webp"]);
 
-export default async function handler(req, res) {
+const recentRequests = new Map();
+
+async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed." });
+  }
+  const forwarded = req.headers["x-forwarded-for"];
+  const clientKey = (Array.isArray(forwarded) ? forwarded[0] : String(forwarded || "unknown").split(",")[0]).trim().slice(0, 80);
+  const now = Date.now();
+  const recent = (recentRequests.get(clientKey) || []).filter(time => now - time < 10 * 60 * 1000);
+  if (recent.length >= 12) return res.status(429).json({ error: "Too many analysis requests. Please wait a few minutes and try again." });
+  recent.push(now); recentRequests.set(clientKey, recent);
+  if (recentRequests.size > 500) {
+    for (const [key, times] of recentRequests) if (!times.length || now - times[times.length - 1] > 10 * 60 * 1000) recentRequests.delete(key);
   }
   if (!process.env.GEMINI_API_KEY) {
     return res.status(503).json({ error: "AI analysis is not configured yet. The food journal is still available." });
@@ -23,7 +34,7 @@ export default async function handler(req, res) {
     const mimeType = match[1];
     const imageData = match[2];
     const mealName = typeof body.mealName === "string" ? body.mealName.slice(0, 90) : "";
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-3.5-flash";
     const prompt = [
       "You are an image-description assistant for a food journal.",
       "Look only at visible evidence in the provided food photo.",
@@ -93,4 +104,5 @@ export default async function handler(req, res) {
   }
 }
 
-export const config = { api: { bodyParser: { sizeLimit: "5mb" } } };
+handler.config = { api: { bodyParser: { sizeLimit: "5mb" } } };
+module.exports = handler;
