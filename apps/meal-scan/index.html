@@ -38,8 +38,11 @@
           <input id="foodImage" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
           <div class="form-row"><label for="foodName">Meal or food name</label><input id="foodName" maxlength="90" placeholder="e.g. matooke and groundnut sauce"></div>
           <div class="form-row"><label for="foodNotes">What would you like to remember? <span>(optional)</span></label><textarea id="foodNotes" rows="2" maxlength="400" placeholder="Ingredients, portion notes, where you had it…"></textarea></div>
+          <label class="consent-row"><input id="sharePhotoConsent" type="checkbox"><span>I understand this photo will be sent to the configured AI provider for a food-image analysis when I tap Analyse.</span></label>
+          <button class="btn btn-ai wide" id="analyzeFood" disabled>✳ Analyse photo with AI</button>
+          <div id="analysisResult" class="analysis-result" hidden aria-live="polite"></div>
           <button class="btn btn-primary wide" id="saveScan" disabled>Save food record <span>→</span></button>
-          <p class="tiny-note">This version saves your notes and photo locally. It does not yet identify food or calculate nutrition with AI.</p>
+          <p class="tiny-note">AI suggestions can be wrong. They are not ingredient verification, nutrition measurements, or allergy checks.</p>
         </div>
         <aside class="scan-aside"><div class="aside-icon">✳</div><h3>Good food records start with good details.</h3><p>A clear photo, the name of the meal and any ingredients you know can make your journal more useful.</p><div class="tip"><b>Privacy first</b><span>Your records stay in this browser on this device. Avoid adding sensitive personal information.</span></div></aside>
       </div>
