@@ -7,7 +7,8 @@ A mobile-responsive, local-first scientific workspace for botanical and biochemi
 - Experiment records for botanical source, tissue, assay, wavelength, blank and dilution factor.
 - Editable spectrophotometric calibration standards and unknown sample replicates.
 - Deterministic ordinary least-squares calibration, concentration calculations, replicate SD and CV.
-- Calibration-curve plot, CSV export and browser-local experiment library.
+- Calibration-curve plot, CSV export, sample range/negative-value quality flags, and browser-local experiment library.
+- JSON backup and restore for moving experiment records between browsers.
 - Scientific assistant interface with literature retrieval through the protected backend proxy.
 - Explicit consent before a question may be sent to a configured cloud AI provider.
 - No AI-generated numerical measurements; calculations run in the browser.
