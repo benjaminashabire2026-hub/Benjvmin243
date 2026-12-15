@@ -14,7 +14,7 @@ Principles:
 - No claims of a tested APK until a real build has passed.
 - No paid infrastructure without explicit approval.
 
-## Deployed research MVP
+## Administrator dashboard preview\n\n- Dashboard route: https://ecocausal-research-intelligence.vercel.app/admin.html (after the branch is deployed).\n- Includes navigation and requirement coverage for overview, users/roles, projects/deployments, academics, community, marketplace/payments, AI Builder, research, security/audit, approvals and settings.\n- This is currently an interface preview only. Authentication, Supabase data, server-side role enforcement and live administrative actions are not yet connected. Do not treat it as a production admin console.\n\n## Deployed research MVP
 
 - Web app: https://ecocausal-research-intelligence.vercel.app
 - Web project: `ecocausal-research-intelligence`
