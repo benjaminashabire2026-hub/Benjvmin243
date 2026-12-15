@@ -107,7 +107,7 @@ async def research_synthesize(request: ResearchSynthesisRequest):
 
 
 @app.post("/v1/vision/analyze", dependencies=[Depends(require_api_token)])
-async def vision_analyze(question: str = Form(default="Describe visible features and uncertainties."), image: UploadFile = File(...)):
+async def vision_analyze(question: str = Form(default="Describe visible features and uncertainties."), image: UploadFile = File(...), allow_cloud_fallback: bool = Form(default=False)):
     if image.content_type not in {"image/jpeg","image/png","image/webp"}:
         raise HTTPException(status_code=415, detail="Upload a JPEG, PNG, or WEBP image.")
     data = await image.read(8 * 1024 * 1024 + 1)
@@ -116,7 +116,7 @@ async def vision_analyze(question: str = Form(default="Describe visible features
     if not data:
         raise HTTPException(status_code=400, detail="The uploaded image is empty.")
     try:
-        answer = await analyze_image(data, image.content_type, question[:3000])
+        answer, mode = await analyze_image(data, image.content_type, question[:3000], allow_cloud_fallback=allow_cloud_fallback)
     except (ProviderNotConfigured, ProviderUnavailable) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
-    return {"answer":answer,"mode":"local-vision","evidence_status":"Visual interpretation only; verify identification independently."}
+    return {"answer":answer,"mode":mode,"evidence_status":"Visual interpretation only; verify identification independently."}
