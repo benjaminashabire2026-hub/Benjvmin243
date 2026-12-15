@@ -79,3 +79,4 @@ The concentration unit is inherited from the entered calibration standards. Do n
 ## Branding
 
 ECOCAUSAL AI — A BENJVMIN243 TECH innovation.
+\n\n## Administrator dashboard preview\n\nOpen `/admin.html` for the BENJVMIN243 TECH administrator command-centre interface. It covers the requested management areas: users/roles, projects/deployments, academics, community/messaging, marketplace/payments (including the requested UGX 2,000 workflow), supervised AI Builder, research, security/audit, approvals and platform settings.\n\n**Important:** this is an interface preview, not yet a live admin system. It intentionally displays no fabricated user, payment or usage data. Supabase Auth, database tables, row-level security, server-side administrator authorization, audit logging and operational APIs must be implemented and tested before enabling real administrative actions.\n
