@@ -1,16 +1,18 @@
 # ECOCAUSAL AI — Research Intelligence MVP
 
-A mobile-responsive, local-first scientific workspace for botanical and biochemical research.
+A mobile-responsive scientific workspace for botanical, biochemical and environmental research.
 
-## Included in this MVP
+## Included
 
 - Experiment records for botanical source, tissue, assay, wavelength, blank and dilution factor.
 - Editable spectrophotometric calibration standards and unknown sample replicates.
 - Deterministic ordinary least-squares calibration, concentration calculations, replicate SD and CV.
-- Calibration-curve plot, CSV export, sample range/negative-value quality flags, and browser-local experiment library.
-- JSON backup and restore for moving experiment records between browsers.
-- Scientific assistant interface with literature retrieval through the protected backend proxy.
-- Explicit consent before a question may be sent to a configured cloud AI provider.
+- Calibration curve, CSV export, sample range/negative-value quality flags.
+- Browser-local experiment library with JSON backup and restore.
+- Scientific assistant with Europe PMC literature retrieval.
+- Mobile camera / image upload for botanical and laboratory image analysis.
+- Local-first Ollama text and vision inference on a self-hosted backend.
+- Optional Gemini cloud fallback for text and image requests, gated by explicit consent.
 - No AI-generated numerical measurements; calculations run in the browser.
 
 ## Run locally
@@ -24,26 +26,43 @@ npm run dev
 
 ```bash
 npm run build
+node --check api/assistant.js
 ```
 
-## Vercel configuration
+## Vercel web project
 
-Set the project root directory to `web`. Vercel detects Vite and builds with `npm run build`, outputting `dist`.
+Project root directory: `web`. Framework: Vite.
 
-Configure these server-side environment variables to enable the assistant:
+Server-side environment variables:
 
-- `ECOCAUSAL_BACKEND_URL`: base URL of the protected ECOCAUSAL FastAPI deployment.
-- `ECOCAUSAL_API_TOKEN`: bearer token configured on that backend.
+- `ECOCAUSAL_BACKEND_URL`: protected FastAPI deployment URL.
+- `ECOCAUSAL_API_TOKEN`: private bearer token shared with the backend.
 
-These are server-side values. Do not expose them as `VITE_*` variables and never commit real credentials.
+Never prefix these secrets with `VITE_`. Never commit real credentials.
 
-## Current beta boundaries
+## FastAPI backend
 
-- Experiment records are stored in the current browser's local storage. They are not yet synchronised across devices or accounts.
-- The AI proxy requires a separately deployed and configured backend.
-- Literature retrieval returns source records; users must inspect the original papers.
-- Subscription billing, institutional workspaces, cloud sync, and production payment processing are not included in this MVP.
+The API is deployed as a separate Vercel FastAPI project from `backend/`. It requires:
+
+- `ECOCAUSAL_API_TOKEN`
+- `ECOCAUSAL_MODEL_STRATEGY=local_first`
+- `ECOCAUSAL_CLOUD_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`
+- `ECOCAUSAL_CLOUD_MODEL=gemini-3.6-flash`
+- `ECOCAUSAL_CLOUD_VISION_MODEL=gemini-3.6-flash`
+- `ECOCAUSAL_CLOUD_API_KEY` (not configured until the owner adds a Gemini key)
+
+See [Gemini setup](../docs/GEMINI_SETUP.md).
+
+Important: a Vercel serverless function cannot reach Ollama at `127.0.0.1` on the user's laptop. Local Ollama inference is available when the backend is self-hosted on the same machine/network. Hosted inference requires a configured cloud key and explicit user consent.
+
+## Beta boundaries
+
+- Experiment records remain in the current browser's local storage. Cross-device account sync is not yet implemented.
+- Gemini is configured but its API key has not yet been added to the hosted backend.
+- Literature search retrieves records; it does not independently verify the papers' findings.
+- Subscription billing, institutional workspaces and production payment processing are not included.
 - Scientific calculations require assay-specific method validation. R-squared alone does not establish calibration validity.
+- Vercel Authentication protection on the web project remains enabled; unrestricted public access has not yet been approved by the Vercel project permissions.
 
 ## Scientific calculation
 
