@@ -8,3 +8,5 @@
 .library-actions{display:flex;gap:10px;margin:0 0 14px}.import-label{display:inline-flex;align-items:center;cursor:pointer}.import-label input{display:none}
 
 .qc{display:inline-block;border-radius:20px;padding:4px 7px;font-size:8px;font-weight:700;letter-spacing:.04em;white-space:nowrap}.qc.ok{background:#e8f4eb;color:#28734d}.qc.warn{background:#fff0e8;color:#a34d2d}
+
+#vision-file{display:block;width:100%;margin-top:7px;border:1px solid #dfe7e1;border-radius:8px;background:#fbfdfb;padding:9px;color:#52665b;font-size:11px}.assistant .panel #vision{margin:0 0 13px}
