@@ -9,18 +9,28 @@ on:
     paths:
       - "web/**"
       - ".github/workflows/ecocausal-web.yml"
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
-      - uses: actions/checkout@v4
+      - name: Download repository source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --fail --silent --show-error --location \\
+            -H "Authorization: Bearer $GH_TOKEN" \\
+            -H "Accept: application/vnd.github+json" \\
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \\
+            --output "$RUNNER_TEMP/ecocausal-source.tar.gz"
+          tar -xzf "$RUNNER_TEMP/ecocausal-source.tar.gz" --strip-components=1 -C "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: web/package.json
       - run: npm install
+        working-directory: web
       - run: npm run build
+        working-directory: web
