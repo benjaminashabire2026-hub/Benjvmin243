@@ -34,3 +34,11 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: cd backend && pip install -r requirements.txt
       - run: cd backend && PYTHONPATH=. pytest -q
+      - name: Smoke-test deployed FastAPI health
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 https://ecocausal-ai-intelligence-api.vercel.app/health --output "$RUNNER_TEMP/ecocausal-health.json"
+          grep -q '"status":"ok"' "$RUNNER_TEMP/ecocausal-health.json"
+      - name: Verify protected provider endpoint rejects anonymous requests
+        run: |
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' https://ecocausal-ai-intelligence-api.vercel.app/v1/providers)
+          test "$status" = "401"
