@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  const base = (process.env.ECOCAUSAL_BACKEND_URL || "").replace(/\\/+$/, "");
+  const base = (process.env.ECOCAUSAL_BACKEND_URL || "").replace(/\/+$/, "");
   const token = process.env.ECOCAUSAL_API_TOKEN || "";
   const auth = { Authorization: "Bearer " + token };
   if (req.method === "GET" && req.query.task === "status") {
