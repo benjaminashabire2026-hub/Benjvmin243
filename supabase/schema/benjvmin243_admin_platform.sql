@@ -125,8 +125,55 @@ create table if not exists public.platform_settings (
  updated_by uuid references auth.users(id) on delete set null, updated_at timestamptz not null default now()
 );
 
-do $$ declare t text; begin
- foreach t in array array['profiles','platform_projects','courses','course_enrolments','learning_resources','quizzes','quiz_attempts','community_groups','group_members','messages','announcements','marketplace_products','orders','payment_verifications','entitlements','research_projects','experiments','approval_requests','audit_logs','platform_settings'] loop
+
+-- Additional modules from the BENJVMIN243 product portfolio
+create table if not exists public.scholarship_opportunities (
+ id uuid primary key default gen_random_uuid(), title text not null, institution text, country text,
+ programme text, funding_coverage text, official_url text, deadline date, eligibility_notes text,
+ status text not null default 'researching', created_at timestamptz not null default now()
+);
+create table if not exists public.scholarship_applications (
+ id uuid primary key default gen_random_uuid(), opportunity_id uuid references public.scholarship_opportunities(id) on delete set null,
+ user_id uuid not null references auth.users(id) on delete cascade, status text not null default 'planning',
+ deadline date, document_checklist jsonb not null default '[]'::jsonb, notes text,
+ created_at timestamptz not null default now()
+);
+create table if not exists public.events (
+ id uuid primary key default gen_random_uuid(), title text not null, description text,
+ starts_at timestamptz, ends_at timestamptz, venue text, status text not null default 'draft',
+ created_at timestamptz not null default now()
+);
+create table if not exists public.bookings (
+ id uuid primary key default gen_random_uuid(), event_id uuid references public.events(id) on delete set null,
+ customer_id uuid references auth.users(id) on delete set null, service_type text not null,
+ package_name text, quoted_amount_minor bigint check(quoted_amount_minor >= 0),
+ currency char(3) not null default 'UGX', status text not null default 'enquiry',
+ notes text, created_at timestamptz not null default now()
+);
+create table if not exists public.content_assets (
+ id uuid primary key default gen_random_uuid(), title text not null, asset_type text not null,
+ category text, storage_path text, public_url text, status text not null default 'draft',
+ metadata jsonb not null default '{}'::jsonb, created_at timestamptz not null default now()
+);
+create table if not exists public.ai_tutor_sessions (
+ id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete set null,
+ channel text not null default 'web', subject text, status text not null default 'open',
+ consent jsonb not null default '{}'::jsonb, created_at timestamptz not null default now()
+);
+create table if not exists public.mobile_releases (
+ id uuid primary key default gen_random_uuid(), app_name text not null, version text not null,
+ build_number integer, platform text not null default 'android', channel text not null default 'beta',
+ download_url text, release_notes text, status text not null default 'draft',
+ created_at timestamptz not null default now()
+);
+create table if not exists public.platform_integrations (
+ id uuid primary key default gen_random_uuid(), provider text not null, capability text not null,
+ status text not null default 'not_connected', public_metadata jsonb not null default '{}'::jsonb,
+ checked_at timestamptz, created_at timestamptz not null default now(), unique(provider,capability)
+);
+
+do $ declare t text; begin
+ foreach t in array array['profiles','platform_projects','courses','course_enrolments','learning_resources','quizzes','quiz_attempts','community_groups','group_members','messages','announcements','marketplace_products','orders','payment_verifications','entitlements','research_projects','experiments','approval_requests','audit_logs','platform_settings','scholarship_opportunities','scholarship_applications','events','bookings','content_assets','ai_tutor_sessions','mobile_releases','platform_integrations'] loop
   execute format('alter table public.%I enable row level security',t);
   execute format('revoke all on public.%I from anon, authenticated',t);
   execute format('grant select, insert, update, delete on public.%I to authenticated',t);
@@ -155,3 +202,6 @@ create policy experiments_read_own on public.experiments for select to authentic
 grant usage on schema public to anon,authenticated;
 grant select on public.platform_projects,public.courses,public.learning_resources,public.quizzes,public.announcements to anon,authenticated;
 grant select on public.profiles,public.course_enrolments,public.quiz_attempts,public.community_groups,public.group_members,public.messages,public.orders,public.entitlements,public.research_projects,public.experiments to authenticated;
+
+create policy scholarship_applications_read_own on public.scholarship_applications for select to authenticated using(user_id=(select auth.uid()));
+create policy events_read_published on public.events for select to anon,authenticated using(status='published');
