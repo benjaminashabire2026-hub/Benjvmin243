@@ -22,7 +22,7 @@ jobs:
           curl --fail --silent --show-error --location \\
             -H "Authorization: Bearer $GH_TOKEN" \\
             -H "Accept: application/vnd.github+json" \\
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \\
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" \\
             --output "$RUNNER_TEMP/ecocausal-source.tar.gz"
           tar -xzf "$RUNNER_TEMP/ecocausal-source.tar.gz" --strip-components=1 -C "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
