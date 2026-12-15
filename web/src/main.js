@@ -100,7 +100,7 @@ async function analyzeVision(){
   const question=document.querySelector("#question").value.trim()||"Describe visible botanical or laboratory features, possible interpretations, and uncertainties.";
   const response=await fetch("/api/assistant?task=vision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:String(dataUrl).split(",")[1],mediaType:"image/jpeg",question,cloudConsent:document.querySelector("#cloud-consent").checked})});
   const data=await response.json();if(!response.ok)throw Error(data.detail||data.error||"Image analysis unavailable");
-  out.innerHTML="<b>ECOCAUSAL IMAGE ANALYSIS · "+esc(data.mode||"vision")+"</b><p>"+esc(data.answer||"No interpretation returned").replace(/\\n/g,"<br>")+"</p><small class=\\"hint\\">"+esc(data.evidence_status||"Visual interpretation only. Verify independently.")+"</small>";
+  out.innerHTML="<b>ECOCAUSAL IMAGE ANALYSIS · "+esc(data.mode||"vision")+"</b><p>"+esc(data.answer||"No interpretation returned").replace(/\n/g,"<br>")+"</p><small class='hint'>"+esc(data.evidence_status||"Visual interpretation only. Verify independently.")+"</small>";
  }catch(e){out.innerHTML='<div class="alert"><b>Image analysis unavailable</b><p>'+esc(e.message)+'</p><small>Cloud processing is only used when you explicitly consent and the Gemini key is configured.</small></div>'}
  finally{button.disabled=false}
 }
