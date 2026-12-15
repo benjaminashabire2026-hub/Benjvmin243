@@ -80,8 +80,29 @@ function library(){
  v.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("Delete this saved experiment?")){state.saved=state.saved.filter(x=>x.id!==b.dataset.del);persist();library()}});
 }
 function assistant(){
- const v=document.querySelector("#view");v.innerHTML='<div class="hero"><div><small>HYBRID SCIENTIFIC REASONING</small><h1>Ask the <i>scientist.</i></h1><p>Research synthesis, botanical reasoning, biochemical interpretation and causal study design.</p></div><div class="hero-mark">AI<span>✳</span></div></div><div class="assistant"><div class="panel"><small>SCIENTIFIC ASSISTANT</small><h2>What are you investigating?</h2><p>AI requests go through the protected ECOCAUSAL server.</p><label>Scientific domain<select id="domain"><option>Botany and plant physiology</option><option>Biochemistry and molecular biology</option><option>Plant biochemistry and phytochemistry</option><option>Ecology and environmental science</option><option>Experimental design and statistics</option></select></label><label>Your question<textarea id="question" rows="7" placeholder="Example: How could extraction solvent polarity influence measured total phenolic content in guava peel? Propose controls."></textarea></label><label class="consent"><input id="cloud-consent" type="checkbox"> I consent to sending this question to the configured cloud AI provider if local AI is unavailable.</label><button class="primary" id="ask">Ask ECOCAUSAL ↗</button> <button class="light" id="papers">Find literature</button><div id="answer" class="answer"><b>Evidence-led answers</b><p>Responses should separate established findings, mechanisms, hypotheses and unknowns.</p></div></div><aside class="sidecard"><b>Scientific integrity</b><p>AI interpretations are not experimental results. Inspect primary literature and verify recommendations with appropriate methods.</p><hr><b>Available workflows</b><ul><li>Research questions</li><li>Literature retrieval</li><li>Experimental design</li><li>Biochemical interpretation</li><li>Causal assessment</li></ul><small>API keys are never stored in this browser.</small></aside></div>';
- document.querySelector("#ask").onclick=()=>ask("chat");document.querySelector("#papers").onclick=()=>ask("synthesize");statusCheck();
+ const v=document.querySelector("#view");v.innerHTML='<div class="hero"><div><small>HYBRID SCIENTIFIC REASONING</small><h1>Ask the <i>scientist.</i></h1><p>Research synthesis, botanical reasoning, biochemical interpretation and causal study design.</p></div><div class="hero-mark">AI<span>✳</span></div></div><div class="assistant"><div class="panel"><small>SCIENTIFIC ASSISTANT</small><h2>What are you investigating?</h2><p>AI requests go through the protected ECOCAUSAL server.</p><label>Scientific domain<select id="domain"><option>Botany and plant physiology</option><option>Biochemistry and molecular biology</option><option>Plant biochemistry and phytochemistry</option><option>Ecology and environmental science</option><option>Experimental design and statistics</option></select></label><label>Your question<textarea id="question" rows="7" placeholder="Example: How could extraction solvent polarity influence measured total phenolic content in guava peel? Propose controls."></textarea></label><label class="consent"><input id="cloud-consent" type="checkbox"> I consent to sending this question or selected image to Gemini if local AI is unavailable.</label><label>Botanical / laboratory image<input id="vision-file" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label><button class="light" id="vision" type="button">Analyse image ↗</button> <button class="primary" id="ask">Ask ECOCAUSAL ↗</button> <button class="light" id="papers">Find literature</button><div id="answer" class="answer"><b>Evidence-led answers</b><p>Responses should separate established findings, mechanisms, hypotheses and unknowns.</p></div></div><aside class="sidecard"><b>Scientific integrity</b><p>AI interpretations are not experimental results. Inspect primary literature and verify recommendations with appropriate methods.</p><hr><b>Available workflows</b><ul><li>Research questions</li><li>Literature retrieval</li><li>Experimental design</li><li>Biochemical interpretation</li><li>Causal assessment</li></ul><small>API keys are never stored in this browser.</small></aside></div>';
+ document.querySelector("#ask").onclick=()=>ask("chat");document.querySelector("#papers").onclick=()=>ask("synthesize");document.querySelector("#vision").onclick=analyzeVision;statusCheck();
+}
+async function analyzeVision(){
+ const file=document.querySelector("#vision-file").files[0],out=document.querySelector("#answer"),button=document.querySelector("#vision");
+ if(!file){out.innerHTML="<b>Select an image or take a photograph first.</b>";return}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){out.innerHTML="<b>Use a JPEG, PNG or WEBP image.</b>";return}
+ button.disabled=true;out.textContent="Preparing image for scientific analysis…";
+ try{
+  let blob=file;
+  if(typeof createImageBitmap==="function"){
+   const bitmap=await createImageBitmap(file),scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+   const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+   blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("Image compression failed")),"image/jpeg",0.82));
+  }
+  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error("Could not read image"));reader.readAsDataURL(blob)});
+  const question=document.querySelector("#question").value.trim()||"Describe visible botanical or laboratory features, possible interpretations, and uncertainties.";
+  const response=await fetch("/api/assistant?task=vision",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:String(dataUrl).split(",")[1],mediaType:"image/jpeg",question,cloudConsent:document.querySelector("#cloud-consent").checked})});
+  const data=await response.json();if(!response.ok)throw Error(data.detail||data.error||"Image analysis unavailable");
+  out.innerHTML="<b>ECOCAUSAL IMAGE ANALYSIS · "+esc(data.mode||"vision")+"</b><p>"+esc(data.answer||"No interpretation returned").replace(/\\n/g,"<br>")+"</p><small class=\\"hint\\">"+esc(data.evidence_status||"Visual interpretation only. Verify independently.")+"</small>";
+ }catch(e){out.innerHTML='<div class="alert"><b>Image analysis unavailable</b><p>'+esc(e.message)+'</p><small>Cloud processing is only used when you explicitly consent and the Gemini key is configured.</small></div>'}
+ finally{button.disabled=false}
 }
 async function ask(task){
  const q=document.querySelector("#question").value.trim(),domain=document.querySelector("#domain").value,out=document.querySelector("#answer"),buttons=[document.querySelector("#ask"),document.querySelector("#papers")];
@@ -93,6 +114,6 @@ async function ask(task){
  finally{buttons.forEach(b=>b.disabled=false)}
 }
 async function statusCheck(){
- const el=document.querySelector("#ai-status");if(!el)return;try{const r=await fetch("/api/assistant?task=status"),d=await r.json();el.textContent=d.configured?"Connected":"Not configured"}catch{el.textContent="Unavailable"}
+ const el=document.querySelector("#ai-status");if(!el)return;try{const r=await fetch("/api/assistant?task=status"),d=await r.json();el.textContent=d.ready?"AI ready":d.configured?"Provider needed":"Not configured"}catch{el.textContent="Unavailable"}
 }
 shell();
