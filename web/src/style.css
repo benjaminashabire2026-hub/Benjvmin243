@@ -4,3 +4,5 @@
 @media print{.side,header,.hero,.metrics,.section,.formfoot,.disclaimer,.datahead button{display:none!important}.layout{display:block}.view{max-width:none;padding:0}.panel{border:0}.resultmetrics{break-inside:avoid}}
 
 .consent{display:flex!important;align-items:flex-start;gap:9px;margin:13px 0!important;padding:11px 12px;background:#f5f8f5;border:1px solid #e5ece6;border-radius:8px;font-size:10px!important;line-height:1.5;color:#64766a!important}.consent input{margin:1px 0 0;accent-color:#176346}
+
+.library-actions{display:flex;gap:10px;margin:0 0 14px}.import-label{display:inline-flex;align-items:center;cursor:pointer}.import-label input{display:none}
