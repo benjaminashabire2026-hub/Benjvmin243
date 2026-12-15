@@ -4,30 +4,44 @@ A project portfolio and development workspace for BENJVMIN243 TECH.
 
 ## Featured project: ECOCAUSAL AI
 
-ECOCAUSAL AI is being developed as a hybrid scientific-intelligence platform combining multimodal interaction, visual analysis, scientific research, structured reasoning, causal analysis, and user-controlled knowledge.
+ECOCAUSAL AI is a hybrid scientific-intelligence platform for botany, biochemistry, ecology and environmental research.
 
-The project is designed to be free-first, privacy-conscious, evidence-grounded, and deployable to Android.
-
-See [the intelligence architecture](docs/ECOCAUSAL_INTELLIGENCE_ARCHITECTURE.md) for the technical blueprint.
-
-## Engineering principles
+Principles:
 - Evidence before confidence.
 - Correlation is not causation.
-- User consent before camera or microphone access.
+- User consent before camera or cloud processing.
 - No secrets or API keys in client code or source control.
 - No claims of a tested APK until a real build has passed.
 - No paid infrastructure without explicit approval.
 
-
-## Research Intelligence MVP
-
-The first web MVP is available in `web/` and is deployed to Vercel:
+## Deployed research MVP
 
 - Web app: https://ecocausal-research-intelligence.vercel.app
-- Deployment project: `ecocausal-research-intelligence`
-- Build: Vite production build completed successfully.
-- Source branch: `feature/ecocausal-research-mvp`
+- Web project: `ecocausal-research-intelligence`
+- API project: `ecocausal-ai-intelligence-api`
+- Backend URL: https://ecocausal-ai-intelligence-api.vercel.app
+- Source: `feature/ecocausal-research-mvp`
 
-The MVP includes spectrophotometric calibration, concentration calculations, replicate statistics, calibration plotting, CSV export and browser-local experiment records. The scientific assistant uses a protected backend proxy and remains unavailable until the backend URL and API token are configured.
+### Implemented
 
-**Beta limitations:** experiment data is local to the browser; account-based sync, billing, institutional workspaces and cloud AI configuration are not yet active. Vercel Authentication is currently enabled on the deployment and must be disabled by a project administrator before unrestricted public access.
+- Spectrophotometric calibration, concentration calculations and replicate statistics.
+- Calibration plots, CSV exports, quality-control flags and experiment backup/restore.
+- Europe PMC literature retrieval.
+- Protected FastAPI backend with bearer-token authentication.
+- Local-first Ollama model routing and consent-gated Gemini fallback.
+- Camera image upload with local-first vision and consent-gated Gemini vision.
+- GitHub Actions backend tests and web build checks.
+
+### Remaining launch gates
+
+- Gemini API key: the backend endpoint/model are configured, but the owner must add `ECOCAUSAL_CLOUD_API_KEY` as a sensitive environment variable in the Vercel API project before hosted AI generation can run.
+- Local Ollama inference runs only when the backend is self-hosted on a machine/network that can reach Ollama. A Vercel serverless function cannot access the owner's laptop at `127.0.0.1`.
+- The web project still has Vercel Authentication protection enabled. An attempt to disable it was rejected with HTTP 403; a Vercel project administrator must change the setting before unrestricted public access.
+- Supabase account sync, institution workspaces, subscription billing and payment processing are not yet implemented. The existing Supabase project database connection timed out during inspection, so no schema changes were applied.
+- Android camera/chat code exists in the repository, but a new signed release APK has not been built and verified in this deployment step.
+
+See:
+- [Intelligence architecture](docs/ECOCAUSAL_INTELLIGENCE_ARCHITECTURE.md)
+- [Gemini setup and privacy](docs/GEMINI_SETUP.md)
+- [Web MVP](web/README.md)
+- [Backend setup](backend/README.md)
