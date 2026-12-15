@@ -19,6 +19,9 @@ Vision: install `ollama pull moondream` and set `ECOCAUSAL_VISION_MODEL=moondrea
 Cloud fallback remains explicit per text or image request and requires backend-side credentials. Gemini uses Google's documented OpenAI-compatible endpoint; configure `ECOCAUSAL_CLOUD_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai`, `ECOCAUSAL_CLOUD_MODEL=gemini-3.6-flash`, and `ECOCAUSAL_CLOUD_API_KEY` in the backend secret manager. Cloud image analysis uses the same endpoint and requires the same explicit consent. Never commit API keys.
 
 ## Vercel deployment
+
+GitHub Actions runs the backend unit tests and smoke-tests the deployed `/health` endpoint plus anonymous rejection on the protected `/v1/providers` route.
+
 The `backend/index.py` entry point exposes this FastAPI application to Vercel's Python runtime. Set the Vercel API project root directory to `backend`, framework to FastAPI, and configure `ECOCAUSAL_API_TOKEN`, `ECOCAUSAL_MODEL_STRATEGY`, `ECOCAUSAL_CLOUD_BASE_URL`, `ECOCAUSAL_CLOUD_MODEL`, and `ECOCAUSAL_CLOUD_API_KEY` as server-side environment variables. The local Ollama URL is only valid for a self-hosted backend on the same trusted machine/network; it is not reachable from a Vercel serverless function. Cloud fallback remains opt-in per request.
 
 ## Windows 11
