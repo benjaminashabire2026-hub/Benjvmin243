@@ -23,7 +23,7 @@ async def analyze_image(
         payload = {
             "model": model,
             "messages": [
-                {"role": "system", "content": SYSTEM_INSTRUCTIONS + "\\nAnalyze only visible evidence. Do not claim species, disease, chemical identity, or diagnosis with certainty from an image alone."},
+                {"role": "system", "content": SYSTEM_INSTRUCTIONS + "\nAnalyze only visible evidence. Do not claim species, disease, chemical identity, or diagnosis with certainty from an image alone."},
                 {"role": "user", "content": [
                     {"type": "text", "text": question},
                     {"type": "image_url", "image_url": {"url": f"data:{media_type};base64,{encoded}"}},
@@ -69,7 +69,7 @@ async def analyze_image(
     payload = {
         "model": cloud_model,
         "messages": [
-            {"role": "system", "content": SYSTEM_INSTRUCTIONS + "\\nAnalyze only visible evidence. Distinguish observation from inference. Never claim a species, disease, chemical identity, or diagnosis with certainty from an image alone."},
+            {"role": "system", "content": SYSTEM_INSTRUCTIONS + "\nAnalyze only visible evidence. Distinguish observation from inference. Never claim a species, disease, chemical identity, or diagnosis with certainty from an image alone."},
             {"role": "user", "content": [
                 {"type": "text", "text": question},
                 {"type": "image_url", "image_url": {"url": f"data:{media_type};base64,{encoded}"}},
