@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun EcoCausalScreen() {
-    var apiBase by remember { mutableStateOf("http://10.0.2.2:8000") }
+    var apiBase by remember { mutableStateOf("https://ecocausal-ai-intelligence-api.vercel.app") }
     var token by remember { mutableStateOf("") }
     var question by remember { mutableStateOf("") }
     var exposure by remember { mutableStateOf("") }
