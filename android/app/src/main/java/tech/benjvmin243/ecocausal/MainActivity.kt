@@ -48,6 +48,7 @@ private fun EcoCausalScreen() {
     var backendStatus by remember { mutableStateOf("Not connected — test your backend connection.") }
     var busy by remember { mutableStateOf(false) }
     var photo by remember { mutableStateOf<Bitmap?>(null) }
+    var authFullName by remember { mutableStateOf("") }
     var authEmail by remember { mutableStateOf("") }
     var authPassword by remember { mutableStateOf("") }
     var authPhone by remember { mutableStateOf("+256") }
