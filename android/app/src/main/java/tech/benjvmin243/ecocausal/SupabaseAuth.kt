@@ -11,6 +11,7 @@ import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 import java.security.MessageDigest
 import java.security.SecureRandom
+import java.net.URLEncoder
 import android.util.Base64
 
 /** Supabase Auth REST client. Publishable key is public; never embed service-role keys. */
