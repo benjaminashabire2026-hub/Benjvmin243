@@ -49,7 +49,7 @@ class SupabaseAuth(private val context: Context) {
     }
     fun signUp(fullName: String, email: String, password: String): String {
         val metadata = JSONObject().put("full_name", fullName.trim())
-        val json = request("signup", JSONObject().put("email", email).put("password", password).put("data", metadata))
+        val json = request("signup?redirect_to=" + URLEncoder.encode(REDIRECT_URI, "UTF-8"), JSONObject().put("email", email).put("password", password).put("data", metadata))
         return if (json.has("access_token")) acceptSession(json)
         else "Registration submitted. Check your email to verify your account."
     }
@@ -80,6 +80,12 @@ class SupabaseAuth(private val context: Context) {
     fun handleCallback(uri: Uri): String {
         val error = uri.getQueryParameter("error_description") ?: uri.getQueryParameter("error")
         if (error != null) throw IllegalStateException(error)
+        val tokenHash = uri.getQueryParameter("token_hash")
+        if (tokenHash != null) {
+            val type = uri.getQueryParameter("type") ?: "signup"
+            return acceptSession(request("verify", JSONObject().put("token_hash", tokenHash).put("type", type)))
+                .let { "Email verified. Signed in as $it." }
+        }
         val code = uri.getQueryParameter("code")
         if (code != null) {
             val prefs = context.getSharedPreferences("ecocausal_auth", Context.MODE_PRIVATE)
