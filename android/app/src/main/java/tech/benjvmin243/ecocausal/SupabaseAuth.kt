@@ -47,8 +47,9 @@ class SupabaseAuth(private val context: Context) {
         refreshToken = json.optString("refresh_token").takeIf { it.isNotBlank() }
         return json.optJSONObject("user")?.optString("email")?.takeIf { it.isNotBlank() } ?: "Authenticated"
     }
-    fun signUp(email: String, password: String): String {
-        val json = request("signup", JSONObject().put("email", email).put("password", password))
+    fun signUp(fullName: String, email: String, password: String): String {
+        val metadata = JSONObject().put("full_name", fullName.trim())
+        val json = request("signup", JSONObject().put("email", email).put("password", password).put("data", metadata))
         return if (json.has("access_token")) acceptSession(json)
         else "Registration submitted. Check your email to verify your account."
     }
