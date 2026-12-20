@@ -61,7 +61,7 @@ class SupabaseAuth(private val context: Context) {
   store.put("pkce_verifier",verifier)
   val url=Uri.parse("$PROJECT_URL/auth/v1/authorize").buildUpon().appendQueryParameter("provider",provider)
    .appendQueryParameter("redirect_to",REDIRECT_URI).appendQueryParameter("code_challenge",challenge)
-   .appendQueryParameter("code_challenge_method","s256").build()
+   .appendQueryParameter("code_challenge_method","S256").build()
   context.startActivity(Intent(Intent.ACTION_VIEW,url))
  }
  fun handleCallback(uri:Uri):String{
