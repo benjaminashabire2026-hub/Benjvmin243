@@ -48,11 +48,10 @@ private fun EcoCausalScreen() {
     var backendStatus by remember { mutableStateOf("Not connected — test your backend connection.") }
     var busy by remember { mutableStateOf(false) }
     var photo by remember { mutableStateOf<Bitmap?>(null) }
+    var authFullName by remember { mutableStateOf("") }
     var authEmail by remember { mutableStateOf("") }
     var authPassword by remember { mutableStateOf("") }
-    var authPhone by remember { mutableStateOf("+256") }
-    var authCode by remember { mutableStateOf("") }
-    var authStatus by remember { mutableStateOf("Not signed in") }
+var authStatus by remember { mutableStateOf("Not signed in") }
     var authBusy by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val supabase = remember { SupabaseAuth(context) }
@@ -78,8 +77,9 @@ private fun EcoCausalScreen() {
 
     LaunchedEffect(Unit) {
         val uri = (context as? ComponentActivity)?.intent?.data
-        if (uri?.scheme == "ecocausal" && uri.host == "auth") {
-            runAuth { supabase.handleCallback(uri) }
+        runAuth {
+            if (uri?.scheme == "ecocausal" && uri.host == "auth") supabase.handleCallback(uri)
+            else supabase.restoreSession()
         }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) {
@@ -278,36 +278,23 @@ private fun EcoCausalScreen() {
                 }
             }
             BetaUpdatePanel()
-            Text("ACCOUNT ACCESS", style = MaterialTheme.typography.titleLarge)
+            Text("BENJVMIN243 ACCOUNT", style = MaterialTheme.typography.titleLarge)
+            Text("Use the same account across ECOCAUSAL AI and SEM2 Reader.", style = MaterialTheme.typography.bodySmall)
             Text(authStatus, style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(authFullName, { authFullName = it }, label = { Text("Full name") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(authEmail, { authEmail = it }, label = { Text("Email address") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             OutlinedTextField(authPassword, { authPassword = it }, label = { Text("Password") }, modifier = Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
-                    if (authEmail.isBlank() || authPassword.length < 8) authStatus = "Enter a valid email and a password of at least 8 characters."
-                    else runAuth { supabase.signUp(authEmail.trim(), authPassword) }
+                    if (authFullName.isBlank() || authEmail.isBlank() || authPassword.length < 8) authStatus = "Enter your full name, email and a password of at least 8 characters."
+                    else runAuth { supabase.signUp(authFullName.trim(), authEmail.trim(), authPassword) }
                 }, enabled = !authBusy) { Text("Create account") }
                 OutlinedButton(onClick = {
                     if (authEmail.isBlank() || authPassword.isBlank()) authStatus = "Enter email and password."
                     else runAuth { supabase.signIn(authEmail.trim(), authPassword) }
                 }, enabled = !authBusy) { Text("Sign in") }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { runAuth { supabase.launchOAuth("google"); "Opening Google sign-in…" } }, enabled = !authBusy) { Text("Google") }
-                OutlinedButton(onClick = { runAuth { supabase.launchOAuth("github"); "Opening GitHub sign-in…" } }, enabled = !authBusy) { Text("GitHub") }
-            }
-            OutlinedTextField(authPhone, { authPhone = it }, label = { Text("WhatsApp number (international format, e.g. +2567...)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = {
-                    if (!authPhone.matches(Regex("^\\+[1-9][0-9]{7,14}$"))) authStatus = "Use international E.164 format, e.g. +2567XXXXXXXX."
-                    else runAuth { supabase.requestWhatsAppOtp(authPhone.trim()) }
-                }, enabled = !authBusy) { Text("Send WhatsApp code") }
-                OutlinedTextField(authCode, { authCode = it }, label = { Text("OTP") }, modifier = Modifier.weight(1f), singleLine = true)
-            }
-            OutlinedButton(onClick = {
-                if (authCode.isBlank()) authStatus = "Enter the verification code."
-                else runAuth { supabase.verifyWhatsAppOtp(authPhone.trim(), authCode.trim()) }
-            }, enabled = !authBusy, modifier = Modifier.fillMaxWidth()) { Text("Verify WhatsApp code") }
+            OutlinedButton(onClick = { runAuth { supabase.launchOAuth("google"); "Opening Google sign-in…" } }, enabled = !authBusy, modifier = Modifier.fillMaxWidth()) { Text("Continue with Google") }
             OutlinedButton(onClick = { runAuth { supabase.signOut(); "Signed out." } }, enabled = !authBusy && supabase.accessToken != null, modifier = Modifier.fillMaxWidth()) { Text("Sign out") }
             HorizontalDivider()
             OutlinedTextField(apiBase, { apiBase = it }, label = { Text("Backend URL") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
