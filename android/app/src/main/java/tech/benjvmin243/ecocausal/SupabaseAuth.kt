@@ -20,8 +20,10 @@ class SupabaseAuth(private val context: Context) {
  }
  private val client=OkHttpClient.Builder().callTimeout(45,TimeUnit.SECONDS).build()
  private val store=SupabaseSecureStore(context)
- @Volatile var accessToken:String?=store.get("access_token"); private set
- @Volatile var refreshToken:String?=store.get("refresh_token"); private set
+ @Volatile var accessToken:String?=store.get("access_token")
+  private set
+ @Volatile var refreshToken:String?=store.get("refresh_token")
+  private set
  @Volatile private var expiresAt:Long=store.get("expires_at")?.toLongOrNull()?:0L
  private fun request(path:String,body:JSONObject,bearer:String?=null):JSONObject{
   val b=Request.Builder().url("$PROJECT_URL/auth/v1/$path").header("apikey",PUBLISHABLE_KEY).header("Accept","application/json")
