@@ -77,8 +77,9 @@ var authStatus by remember { mutableStateOf("Not signed in") }
 
     LaunchedEffect(Unit) {
         val uri = (context as? ComponentActivity)?.intent?.data
-        if (uri?.scheme == "ecocausal" && uri.host == "auth") {
-            runAuth { supabase.handleCallback(uri) }
+        runAuth {
+            if (uri?.scheme == "ecocausal" && uri.host == "auth") supabase.handleCallback(uri)
+            else supabase.restoreSession()
         }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) {
