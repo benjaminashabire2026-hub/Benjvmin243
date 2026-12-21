@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090812"><meta name="description" content="CHESS ARENA 243 — live multiplayer chess, private rooms, spectators and tournaments.">
+<title>CHESS ARENA 243 — Play beyond the board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/cjs/chess.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="aurora"></div>
+<header class="topbar">
+ <a class="brand" href="#"><span class="brand-mark">♞</span><span>CHESS ARENA <b>243</b></span></a>
+ <div class="top-status"><i class="pulse"></i><span id="connection">Connecting</span><span class="divider">/</span><span id="playerLabel">Guest player</span></div>
+ <div class="top-actions"><button class="ghost" id="authBtn">Sign in</button><button class="rainbow-btn small" id="quickPlay">Quick play ↗</button></div>
+</header>
+<main class="shell">
+ <section class="hero">
+  <div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> THE BOARD IS LIVE</div>
+   <h1>Make your<br><span class="gradient">next move.</span></h1>
+   <p>Challenge the world. Create a room. Watch a showdown. Your arena is open.</p>
+   <div class="hero-actions"><button class="rainbow-btn" id="heroPlay">Find a match <span>↗</span></button><button class="outline-btn" id="createRoom">＋ Create a room</button></div>
+   <div class="hero-meta"><span>♟ LIVE MULTIPLAYER</span><span>◉ OPEN SPECTATING</span><span>✦ FREE TO PLAY</span></div>
+  </div>
+  <div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-piece">♞</div><div class="art-label">ARENA 243 <small>STRATEGY · COMMUNITY · COMPETITION</small></div></div>
+ </section>
+ <section class="stat-row"><div class="stat"><b id="liveCount">—</b><span>LIVE MATCHES</span></div><div class="stat"><b id="spectatorCount">OPEN</b><span>SPECTATOR ACCESS</span></div><div class="stat"><b>10+</b><span>GAME FORMATS</span></div><div class="stat"><b>∞</b><span>WAYS TO PLAY</span></div></section>
+ <nav class="tabs" id="tabs"><button class="tab active" data-view="play">♟ Play</button><button class="tab" data-view="watch">◉ Watch live</button><button class="tab" data-view="tournaments">♜ Tournaments</button><button class="tab" data-view="profile">◈ Player profile</button></nav>
+ <section class="view active" id="view-play">
+  <div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR FORMAT</div><h2>Enter the arena</h2></div><span class="muted">Select a mode to begin</span></div>
+  <div class="mode-grid">
+   <button class="mode-card featured" data-mode="public"><span class="mode-icon">⚔</span><span class="mode-title">Quick match</span><span class="mode-desc">Find an opponent in the public queue.</span><span class="mode-tag">LIVE 1v1</span></button>
+   <button class="mode-card" data-mode="private"><span class="mode-icon">⌑</span><span class="mode-title">Private room</span><span class="mode-desc">Create a room and invite friends with a code.</span><span class="mode-tag">INVITE ONLY</span></button>
+   <button class="mode-card" data-mode="ai"><span class="mode-icon">✧</span><span class="mode-title">Play the AI</span><span class="mode-desc">Practice against a local chess engine opponent.</span><span class="mode-tag">PRACTICE</span></button>
+   <button class="mode-card" data-mode="team"><span class="mode-icon">♟♟</span><span class="mode-title">Team chess</span><span class="mode-desc">Team room framework — 2v2 rollout in progress.</span><span class="mode-tag">BETA</span></button>
+  </div>
+  <div class="section-heading compact"><div><div class="eyebrow">TIME & VARIANTS</div><h2>Set the rules</h2></div></div>
+  <div class="settings-row"><div class="setting"><label for="clock">TIME CONTROL</label><select id="clock"><option value="1+0">Bullet · 1+0</option><option value="2+1">Bullet · 2+1</option><option value="3+0">Blitz · 3+0</option><option value="5+0">Blitz · 5+0</option><option value="10+0" selected>Rapid · 10+0</option><option value="15+10">Rapid · 15+10</option></select></div><div class="setting"><label for="variant">CHESS VARIANT</label><select id="variant"><option value="standard">Standard chess</option><option value="chess960">Chess960 · experimental</option></select></div><div class="setting"><label for="displayName">PLAYER NAME</label><input id="displayName" maxlength="24" placeholder="Enter a display name" value="Guest 243"></div></div>
+  <div class="section-heading compact"><div><div class="eyebrow">ROOM ACCESS</div><h2>Join with a code</h2></div></div>
+  <div class="join-strip"><input id="roomCode" maxlength="8" placeholder="ENTER ROOM CODE" autocomplete="off"><button class="outline-btn" id="joinRoom">Join room →</button><span class="muted" id="roomFeedback"></span></div>
+  <div class="notice" id="setupNotice">Connecting to the game service. Guests can play after anonymous sign-in is enabled on the connected Supabase project.</div>
+ </section>
+ <section class="view" id="view-watch"><div class="section-heading"><div><div class="eyebrow">PUBLIC GAMES</div><h2>Watch the action</h2></div><button class="outline-btn" id="refreshGames">↻ Refresh</button></div><div class="games-list" id="gamesList"><div class="empty">Loading public games…</div></div></section>
+ <section class="view" id="view-tournaments"><div class="section-heading"><div><div class="eyebrow">COMPETE TOGETHER</div><h2>Tournament desk</h2></div><button class="rainbow-btn small" id="createTournament">＋ Create tournament</button></div><div id="tournamentList" class="games-list"><div class="empty">Loading tournaments…</div></div></section>
+ <section class="view" id="view-profile"><div class="section-heading"><div><div class="eyebrow">YOUR CHESS IDENTITY</div><h2>Player profile</h2></div></div><div class="profile-panel"><div class="avatar">♞</div><div><h3 id="profileName">Guest 243</h3><p class="muted" id="profileId">Guest session · local profile</p><div class="profile-stats"><span><b id="gamesPlayed">0</b> games</span><span><b>—</b> rating</span><span><b>0</b> wins</span></div></div><button class="outline-btn" id="saveName">Save name</button></div><p class="muted small-note">Guest profiles are temporary. Create an account to preserve your identity and future ratings across devices.</p></section>
+ <section class="view" id="view-game">
+  <div class="game-toolbar"><button class="outline-btn" id="leaveGame">← Arena</button><div><div class="eyebrow" id="gameModeLabel">LIVE MATCH</div><strong id="gameCodeLabel">ROOM ———</strong></div><button class="outline-btn" id="copyInvite">Copy invite ↗</button></div>
+  <div class="game-layout"><div class="board-column"><div class="player-bar"><span class="player-dot black"></span><div><b id="blackName">Waiting for opponent</b><small>BLACK</small></div><strong id="blackClock" class="clock">10:00</strong></div><div id="board" class="board" aria-label="Chess board"></div><div class="player-bar"><span class="player-dot white"></span><div><b id="whiteName">You</b><small>WHITE</small></div><strong id="whiteClock" class="clock">10:00</strong></div><div class="board-actions"><button class="outline-btn" id="offerDraw">Offer draw</button><button class="outline-btn" id="resign">Resign</button><button class="outline-btn" id="flipBoard">Flip board</button></div></div><aside class="game-sidebar"><div class="side-card"><div class="eyebrow">MATCH STATUS</div><h3 id="gameStatus">Waiting for opponent</h3><p class="muted" id="turnStatus">Room created. Share the invite code.</p></div><div class="side-card"><div class="eyebrow">MOVE HISTORY</div><div id="moveList" class="move-list">No moves yet</div></div><div class="side-card"><div class="eyebrow">SPECTATORS <span id="spectatorNum">0</span></div><p class="muted">Public matches can be watched by anyone. Spectators cannot move pieces.</p></div><div class="side-card"><div class="eyebrow">GAME CHAT</div><div id="chatMessages" class="chat-messages"></div><div class="chat-send"><input id="chatInput" maxlength="300" placeholder="Message players…"><button id="sendChat">↗</button></div></div></aside></div>
+ </section>
+ <footer>CHESS ARENA 243 <span>·</span> BUILT FOR THE NEXT GENERATION OF PLAYERS <span>·</span> BETA</footer>
+</main>
+<dialog id="authDialog"><form method="dialog" class="dialog-card"><button class="close" value="cancel">×</button><div class="eyebrow">PLAYER ACCOUNT</div><h2>Join the arena</h2><p class="muted">Play as a guest or sign in to keep your player identity.</p><label>Email</label><input id="authEmail" type="email" placeholder="you@example.com"><label>Password</label><input id="authPassword" type="password" placeholder="At least 8 characters"><div class="dialog-actions"><button type="button" class="rainbow-btn" id="signInEmail">Sign in</button><button type="button" class="outline-btn" id="signUpEmail">Create account</button></div><button type="button" class="outline-btn full" id="googleAuth">Continue with Google</button><p class="muted tiny" id="authFeedback">Guest play is available without an email address.</p></form></dialog>
+<script src="./app.js"></script>
+</body></html>
