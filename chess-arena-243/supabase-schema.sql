@@ -1,0 +1,8 @@
+-- CHESS ARENA 243
+-- Database migrations have already been applied to Supabase project biomaster.
+-- The dedicated application tables are public.ca243_games, ca243_queue,
+-- ca243_tournaments, ca243_tournament_entries, and ca243_chat.
+-- All five tables have Row Level Security enabled.
+-- Recreate on a new project by exporting the migration named:
+-- create_chess_arena_243, secure_chess_arena_room_join,
+-- allow_public_chess_room_join, and enable_invite_room_claim.
